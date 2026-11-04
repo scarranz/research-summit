@@ -55,6 +55,8 @@ import { lyftSegments } from './segments-data/lyft.js';
 import { lyftResults } from './results-data/lyft.js';
 import { nvdaSegments } from './segments-data/nvda.js';
 import { nvdaResults } from './results-data/nvda.js';
+import { tplSegments } from './segments-data/tpl.js';
+import { tplResults } from './results-data/tpl.js';
 import { registerResultsData, resultsHtml, initResults } from './results.js';
 import { AMZN_THEMES } from './themes-data/amzn.js';
 import { SN_THEMES } from './themes-data/sn.js';
@@ -67,6 +69,7 @@ import { UBER_THEMES } from './themes-data/uber.js';
 import { LYFT_THEMES } from './themes-data/lyft.js';
 import { NVDA_THEMES } from './themes-data/nvda.js';
 import { SPCX_THEMES } from './themes-data/spcx.js';
+import { TPL_THEMES } from './themes-data/tpl.js';
 import { SUMMIT_CAT, SUMMIT_MUTE } from './viz-palette.js';   // the portal's fixed categorical palette
 
 // The Notes taxonomy names segments in prose; the datasets key them. One map, stated once.
@@ -81,9 +84,10 @@ var THEME_SEG = {
   LYFT: { 'Rideshare': 'lyft' },
   SPCX: { 'Space': 'space', 'Connectivity (Starlink)': 'conn', 'SI (Super Intelligence)': 'si' },
   NVDA: { 'Hyperscale': 'hyper', 'AI Clouds, Industrial & Enterprise': 'acie', 'Edge Computing': 'edge' },   // market platforms; Data Center, supply, margins, China and leadership are company-wide   // the one Lyft segment; AVs, Europe, media, costs & capital are company-wide
+  TPL: { 'Land and Resource Management': 'lrm', 'Water Services and Operations': 'wso' },   // next-gen land use, capital allocation, governance are company-wide
   MA: { 'Consumer payments': 'pn', 'Commercial and new flows': 'pn', 'Value-added services': 'vas', 'Agentic and digital assets': 'vas' },   // guidance, costs and capital, regulation and litigation are company-wide
 };
-var THEME_SRC = { AMZN: AMZN_THEMES, SN: SN_THEMES, TSM: TSM_THEMES, SPOT: SPOT_THEMES, META: META_THEMES, GOOGL: GOOGL_THEMES, MA: MA_THEMES, UBER: UBER_THEMES, LYFT: LYFT_THEMES, NVDA: NVDA_THEMES, SPCX: SPCX_THEMES };
+var THEME_SRC = { AMZN: AMZN_THEMES, SN: SN_THEMES, TSM: TSM_THEMES, SPOT: SPOT_THEMES, META: META_THEMES, GOOGL: GOOGL_THEMES, MA: MA_THEMES, UBER: UBER_THEMES, LYFT: LYFT_THEMES, NVDA: NVDA_THEMES, SPCX: SPCX_THEMES, TPL: TPL_THEMES };
 var SEGMENTS_DATA = {
   AMZN: { seg: amznSegments, res: amznResults },
   DHR:  { seg: dhrSegments,  res: dhrResults  },
@@ -109,7 +113,9 @@ var SEGMENTS_DATA = {
   // LYFT: ONE operating segment (10-K Note 2), like SN: the Segments tab carries the consolidated platform; the revenue-line and geography cuts live in Other (annual).
   LYFT: { seg: lyftSegments, res: lyftResults },
   // NVDA: two reportable segments (C&N, Graphics); its market PLATFORMS (Hyperscale, ACIE, Edge Computing) stand in as the segments (SAB, Nov 2 2026).
-  NVDA: { seg: nvdaSegments, res: nvdaResults }
+  NVDA: { seg: nvdaSegments, res: nvdaResults },
+  // TPL: two reportable segments (Land and Resource Management, Water Services and Operations), 10-K Note 16.
+  TPL: { seg: tplSegments, res: tplResults }
 };
 
 export function getSegmentsData(ticker){ return SEGMENTS_DATA[ticker] || null; }

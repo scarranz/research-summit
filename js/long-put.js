@@ -383,7 +383,7 @@ function renderHist() {
       : `<div class="block-top"><div class="block-h">How expensive — forward P/E</div>
           <span class="muted">Today (live) ${mult(pe)} on NTM EPS ${px(e)} · ${esc(D.srcLabel)}${D.asOf ? ` as of ${esc(D.asOf)}` : ''}</span></div>
         <div class="lp-avgs"><label class="lp-lbl">Revert to a P/E of <input id="lp-target" class="hnum" type="number" step="0.5" min="1" value="${st.target == null ? '' : st.target}" placeholder="—"></label>
-          <span class="muted">No forward-P/E history on file for ${esc(st.ticker)}, so the multiple the thesis reverts to is yours to type. The ten-year chart and its averages appear once a Bloomberg export is added (see the foot).</span></div>`;
+          <span class="muted">No forward-P/E history on file for ${esc(st.ticker)}, so the multiple the thesis reverts to is yours to type. The ten-year chart and its averages appear once ${D.kind === 'bbg' ? 'the Bloomberg “Historic fwd PE” sheet is exported for it' : 'a Bloomberg export is added'} (see the foot).</span></div>`;
     return;
   }
   const avgBtns = AVGS.map((a) => `<button type="button" class="${a.k === st.avgKey && st.target == null ? 'on' : ''}" data-avg="${a.k}" title="${esc(a.t)}">${esc(a.l)} ${mult((avgOf(a.k) || {}).mean)}</button>`).join('');
@@ -1007,11 +1007,11 @@ function renderFoot() {
     <b>If the P/E goes to …</b> — <b>Put value</b> = strike − scenario price (zero when the scenario price is above the strike); <b>P&amp;L</b> = (value − premium) × 100; <b>Return on premium</b> = value ÷ premium − 1. At expiry only — before then the put also carries time value.<br>
     <b>Size</b> — the premium is set at ${pct(st.riskPct, 1)} of the portfolio (header); <b>Min. portfolio</b> = one contract's premium × 100 ÷ ${pct(st.riskPct, 1)}: the smallest portfolio in which one contract fits that rule. The premium is also the most the trade can lose.<br>
     <b>P&amp;L at expiry</b> — click a strike: the chart and its table give the contract's P&amp;L at each stock price on the expiry date, (max(strike − price, 0) − premium) × 100; the price grid steps every 2x of P/E on the expiry-date EPS, plus spot, strike, breakeven and the scenario. <b>Portfolio impact</b> = return on premium × ${pct(st.riskPct, 1)}.<br>
-    <b>Any ticker</b> — type it in the header. A name with a Bloomberg export in js/long-put-data.js (MAR) gets the ten-year forward-P/E history, its averages and the full income statement; a name in the Derivatives estimate store (js/options-data.js) gets the live P/E, the scenario on a P/E you type and the growth split; any other optionable name gets the live chain, premiums, breakevens and sizing, with the valuation columns blank. To add the history for a name, export the same two Bloomberg sheets as MAR (Annual + Historic fwd PE).<br>
+    <b>Any ticker</b> — type it in the header. A name with a Bloomberg export in js/long-put-data.js gets the full income statement, and the ten-year forward-P/E history with its averages when the export carries it (MAR does; KO is consensus only so far); a name in the Derivatives estimate store (js/options-data.js) gets the live P/E, the scenario on a P/E you type and the growth split; any other optionable name gets the live chain, premiums, breakevens and sizing, with the valuation columns blank. To add the history for a name, export the same two Bloomberg sheets as MAR (Annual + Historic fwd PE).<br>
     Sources — option chain, price, IV and greeks live from Massive; ${!D || D.kind === 'none'
       ? `no EPS on file for ${esc(st.ticker)}.`
       : D.kind === 'bbg'
-        ? `EPS, net income, shares and the forward-P/E history: ${esc(D.src)}; ${esc(D.histSrc)} — frozen in js/long-put-data.js, not live.`
+        ? `EPS, net income, shares${D.histSrc ? ' and the forward-P/E history' : ' and the income statement'}: ${esc(D.src)}${D.histSrc ? `; ${esc(D.histSrc)}` : ' (no forward-P/E history on file)'} — frozen in js/long-put-data.js, not live.`
         : `EPS, net income and shares: ${esc(D.src)} — frozen in js/options-data.js, not live.`} Nothing on this page is stored.`;
 }
 
@@ -1036,7 +1036,7 @@ function syncControls() {
   // ticker that is in neither still gets its own chip while it is open.
   const list = LP_TICKERS();
   if (list.indexOf(st.ticker) < 0) list.push(st.ticker);
-  if (tt) tt.innerHTML = list.map((t) => `<button type="button" class="chip ${t === st.ticker ? 'on' : ''}" data-tkbtn="${esc(t)}" title="${LP_DATA[t] ? 'Bloomberg export: P/E history + income statement' : OPT_ESTIMATES[t] ? 'Estimates on file: P/E on a target you type' : 'Live chain only'}">${esc(t)}</button>`).join('');
+  if (tt) tt.innerHTML = list.map((t) => `<button type="button" class="chip ${t === st.ticker ? 'on' : ''}" data-tkbtn="${esc(t)}" title="${LP_DATA[t] ? (LP_DATA[t].hist ? 'Bloomberg export: P/E history + income statement' : 'Bloomberg consensus + income statement; P/E on a target you type') : OPT_ESTIMATES[t] ? 'Estimates on file: P/E on a target you type' : 'Live chain only'}">${esc(t)}</button>`).join('');
 }
 
 function injectMarkup() {

@@ -56,8 +56,45 @@ export function initNav() {
   // Sign out button
   document.getElementById('signOutBtn').addEventListener('click', () => signOut());
 
+  // Collapse / expand the sidebar to an icon rail
+  initSidebarToggle();
+
   // Navigate to default page
   navigateTo(user.defaultPage);
+}
+
+/* Sidebar collapse: the button next to the logo toggles .side-collapsed on the shell (64px icon rail, css/sidebar.css).
+   The choice is remembered per browser; while collapsed each item's name shows as a tooltip. */
+const SIDE_KEY = 'summit-side-collapsed';
+
+function applySideCollapsed(collapsed) {
+  document.getElementById('appShell')?.classList.toggle('side-collapsed', collapsed);
+  const btn = document.querySelector('.side .collapse');
+  if (btn) {
+    const label = collapsed ? 'Expand menu' : 'Collapse menu';
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('aria-expanded', String(!collapsed));
+  }
+  document.querySelectorAll('.side .ntb').forEach(n => {
+    if (collapsed && !n.title) { n.title = n.textContent.trim(); n.dataset.autoTitle = '1'; }
+    else if (!collapsed && n.dataset.autoTitle) { n.removeAttribute('title'); delete n.dataset.autoTitle; }
+  });
+}
+
+function initSidebarToggle() {
+  const btn = document.querySelector('.side .collapse');
+  if (!btn) return;
+  let collapsed = false;
+  try { collapsed = localStorage.getItem(SIDE_KEY) === '1'; } catch (e) { /* storage blocked: start expanded */ }
+  applySideCollapsed(collapsed);
+  btn.addEventListener('click', () => {
+    collapsed = !collapsed;
+    applySideCollapsed(collapsed);
+    try { localStorage.setItem(SIDE_KEY, collapsed ? '1' : '0'); } catch (e) { /* not remembered, still works */ }
+    // charts size to their container: let them re-measure once the width transition ends
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 220);
+  });
 }
 
 export function navigateTo(page) {

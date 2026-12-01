@@ -69,6 +69,7 @@ function chartBlock(root, cfg){
   root.innerHTML = `<div class="leg"></div><div class="ch-wrap ${cfg.height||''}"><canvas></canvas></div>
     <details class="tbl"><summary>${cfg.tableTitle || 'Data table'}</summary><div class="tw"></div><div class="tn"></div></details>`;
   const leg = root.querySelector('.leg'), tw = root.querySelector('.tw'), tn = root.querySelector('.tn'), cv = root.querySelector('canvas');
+
   const fmt = v => (cfg.fmt || (x => num(x)))(v);
   const vis = () => cfg.series.filter(s => !hidden.has(s.key));
   const hz = !!cfg.horizontal;
@@ -89,7 +90,27 @@ function chartBlock(root, cfg){
   if(cfg.extra) cfg.extra(chartCfg);
   const chart = new Chart(cv, chartCfg); zoomable(chart);
   const drawTable = () => {
-    const ss = vis(); const cols = [cfg.rowHead || '', ...ss.map(s => s.label + (cfg.unit ? ` <span style="text-transform:none;letter-spacing:0">(${cfg.unit})</span>` : ''))];
+    const ss = vis();
+    if(cfg.transpose){   // years across the top, one row per series (+ Total row); estimate columns = labels ending in "E"
+      /* cfg.growthRows: a "YoY growth" block under the values — one row per series (+ Total), green up / red down */
+      const tot = cfg.labels.map((l, i) => { const ok = ss.filter(s => !s.skipTotal).map(s => s.data[i]).filter(v => v != null); return ok.length ? ok.reduce((a,b) => a+b, 0) : null; });
+      const dash = '<span style="color:var(--mid)">—</span>';
+      const pc = x => x == null || !isFinite(x) ? dash : Math.abs(x) < 0.5 ? '0%'
+        : `<span style="color:${x < 0 ? '#DC2626' : '#16A34A'}">${x > 0 ? '+' : '−'}${num(Math.abs(x))}%</span>`;
+      const gr = a => a.map((v, i) => i && v != null && a[i-1] != null && a[i-1] !== 0 ? (v / a[i-1] - 1) * 100 : null);
+      const u = cfg.unit ? ` <span style="color:var(--mid);font-weight:400">(${cfg.unit})</span>` : '';
+      const tcols = [(cfg.seriesHead || '') + u, ...cfg.labels];
+      const hasTot = cfg.total && ss.length > 1;
+      /* growth sits right under its own row: small grey "YoY" line, green up / red down */
+      const gRow = a => [`<span style="font-size:11px;color:var(--mid);padding-left:10px">YoY growth</span>`, ...gr(a).map(x => `<span style="font-size:11px">${pc(x)}</span>`)];
+      const trows = [];
+      ss.forEach(s => { trows.push(['<b>' + s.label + '</b>', ...s.data.map(v => fmt(v))]); if(cfg.growthRows) trows.push(gRow(s.data)); });
+      if(hasTot){ trows.push(['<b>Total</b>', ...tot.map(v => '<b>' + fmt(v) + '</b>')]); if(cfg.growthRows) trows.push(gRow(tot)); }
+      tw.innerHTML = table(tcols, trows, new Set(cfg.labels.map((l, i) => /E$/.test(l) ? i+1 : -1)));
+      tn.innerHTML = cfg.tableNote ? `<div class="snote" style="margin:0;border:none;border-top:1px solid var(--bdr);border-radius:0">${cfg.tableNote}</div>` : '';
+      return;
+    }
+    const cols = [cfg.rowHead || '', ...ss.map(s => s.label + (cfg.unit ? ` <span style="text-transform:none;letter-spacing:0">(${cfg.unit})</span>` : ''))];
     if(cfg.total && ss.length > 1) cols.push('Total');
     const rows = cfg.labels.map((l, i) => { const vals = ss.map(s => s.data[i]); const r = [l, ...vals.map(v => fmt(v))];
       if(cfg.total && ss.length > 1){ const ok = vals.filter(v => v != null); r.push(ok.length ? '<b>' + fmt(ok.reduce((a,b) => a+b, 0)) + '</b>' : '—'); } return r; });

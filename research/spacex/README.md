@@ -10,9 +10,10 @@ This is **not** the company profile (Companies ▸ SpaceX, built with the profil
 
 | Path | What it is |
 |---|---|
-| `spacex-deep-dive/index.html` | The page the iframe loads. Script order: Chart.js → `js/core.js` → `js/data.js` → `js/data-model.js` → `js/model.js` → `js/views/*.js` → `js/app.js`. |
+| `spacex-deep-dive/index.html` | The page the iframe loads. Script order: Chart.js → `js/core.js` → `js/data.js` → `js/data-launch.js` → `js/data-model.js` → `js/model.js` → `js/views/*.js` → `js/app.js`. |
 | `spacex-deep-dive/js/core.js` | Shared helpers: `registerView`, `chartBlock` (legend toggles hide series from table and totals, drag-zoom, data table), `sec`, `tile`, `seg`, `table`, palette `C`. |
 | `spacex-deep-dive/js/data.js` | Reported figures (Q3 2026 release and 10-Q, 424B4): 9M income statement, balance sheet, segment KPIs, contracts, defense, Street targets. |
+| `spacex-deep-dive/js/data-launch.js` | Launch & mass to orbit page: launches and payload tonnes per year by provider 2006–2026 from Jonathan McDowell's GCAT (planet4589.org/space/gcat, downloaded Dec 1 2026; counting rules and reconciliation with SpaceX's reported figures in the file header), SpaceX reported + consensus, published 2026–27 plans by provider, Amazon Leo vs Starlink. |
 | `spacex-deep-dive/js/data-model.js` | `CONS` = Bloomberg consensus (BEst) pulled Nov 25 2026 (index 0 = 2025A … 5 = 2030E); `JPM` = J.P. Morgan Oct 21 2026; `DEBT`; `PRICE` (last close, refreshed on each update). |
 | `spacex-deep-dive/js/model.js` | Scenario engine used only by Financials ▸ "The forecast and what drives it" and the financing inputs of Cash & financing. |
 | `spacex-deep-dive/js/views/<id>.js` | One file per page. Menu order and grouping: `NAV` in `js/app.js`. |
@@ -26,7 +27,7 @@ Bloomberg SPLC. They stay in SAB's Drive folder `Summit/Docs/Extras/Team/SAB/Com
 
 The company: Overview · Financials (income statement on consensus, with growth and margins) · Cash & financing
 (consensus cash flow; only the financing choices are inputs; sources & uses chart and bridge) · Customers · Management & ownership.
-Segments: Segment economics · Starlink · Starship & launch · AI & compute · Defense.
+Segments: Segment economics · Starlink · Starship & launch · Launch & mass to orbit (SpaceX vs every other launcher since 2006, with YoY growth and share of world; Amazon Leo vs Starlink) · AI & compute · Defense.
 The thesis: Orbital compute · Why this operator · What can go wrong. Reference: Stated targets · Sources & open questions.
 Valuation: pick a year, set revenue, net margin and P/E → market cap → price per share, against consensus.
 

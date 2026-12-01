@@ -20,7 +20,7 @@ const DOMAIN_OVERRIDES: Record<string, string> = {
   "BRK.A": "berkshirehathaway.com", "TSLA": "tesla.com", "V": "visa.com",
   "JNJ": "jnj.com", "JPM": "jpmorganchase.com", "UNH": "unitedhealthgroup.com",
   "BAC": "bankofamerica.com", "WFC": "wellsfargo.com", "PG": "pg.com",
-  "PAC": "aeropuertosgap.com.mx", "TBBB": "tiendas3b.com",
+  "PAC": "aeropuertosgap.com.mx", "TBBB": "tiendas3b.com", "SPCX": "spacex.com",
 };
 
 // Map company name to website domain — uses override first, then cleans name

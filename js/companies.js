@@ -58,12 +58,17 @@ function logoFallback(img){
   w.textContent = w.getAttribute('data-mono');
 }
 
+// Tickers whose Parqet logo is someone else's (the symbol was reused): draw this file instead.
+// SPCX belonged to a SPAC ETF before SpaceX listed under it, and Parqet still serves the ETF's logo.
+var LOGO_OVERRIDES = { SPCX: '/img/logos/spacex.png' };
+
 function coLogo(c,cls){
   var ticker = c.ticker || '';
   var domain = c.logo_domain || '';
   var mono = c.mono || ticker.slice(0,2).toUpperCase();
+  var src = LOGO_OVERRIDES[ticker.toUpperCase()] || ('https://assets.parqet.com/logos/symbol/'+ticker);
   return '<div class="cologo'+(cls?' '+cls:'')+'" data-mono="'+mono+'">'+
-    (ticker ? '<img src="https://assets.parqet.com/logos/symbol/'+ticker+'" alt="" data-step="0" data-domain="'+domain+'" onerror="logoFallback(this)">' : mono) +'</div>';
+    (ticker ? '<img src="'+src+'" alt="" data-step="0" data-domain="'+domain+'" onerror="logoFallback(this)">' : mono) +'</div>';
 }
 
 var _currentPillar = 'qb';
@@ -1239,6 +1244,8 @@ function selectCompanyResult(item) {
   document.getElementById('addCo-name').value = _pendingLookup.name;
   document.getElementById('addCo-sector').value = _pendingLookup.sector;
   document.getElementById('addCo-industry').value = _pendingLookup.industry;
+  document.getElementById('addCo-website').value = '';
+  document.getElementById('addCo-website-field').style.display = manual ? '' : 'none';
   autofillSection.style.display = '';
   saveBtn.disabled = false;
   showModalMsg(manual ? 'Type the company name (sector and industry are optional), then click Add Company.' : '', '');
@@ -1359,6 +1366,7 @@ function closeAddModal() {
   ['addCo-name', 'addCo-sector', 'addCo-industry'].forEach(function(id) {
     document.getElementById(id).readOnly = true;
   });
+  document.getElementById('addCo-website-field').style.display = 'none';
   _pendingLookup = null;
   var msg = document.getElementById('addCo-msg');
   msg.textContent = '';
@@ -1398,6 +1406,10 @@ async function handleAddCompany(e) {
   // In manual mode the user typed sector and industry; otherwise they come from the lookup.
   var sector = lookup.manual ? document.getElementById('addCo-sector').value.trim() : lookup.sector;
   var industry = lookup.manual ? document.getElementById('addCo-industry').value.trim() : lookup.industry;
+  // Manual mode: the typed website ("https://www.spacex.com/…" → "spacex.com") is the logo fallback domain.
+  var website = lookup.manual ? document.getElementById('addCo-website').value.trim().toLowerCase()
+    .replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[\/?#].*$/, '') : '';
+  if (website) lookup.logo_domain = website;
 
   var row = {
     ticker: ticker,

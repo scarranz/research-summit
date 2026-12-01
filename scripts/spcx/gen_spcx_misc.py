@@ -1,11 +1,13 @@
-# Regenerates js/overviews/spcx-misc.js from the sidebar dashboard (spacex-deep-dive/), repeating the edits of the
+# Regenerates js/overviews/spcx-misc.js from SAB's SpaceX dashboard (Drive), repeating the edits of the
 # Nov 25 2026 port, and writes the views' own CSS into css/spcx.css between markers.
-# Usage (from the repo root): py -I scripts/spcx/gen_spcx_misc.py .
-# Run it after any change to spacex-deep-dive/; it rewrites spcx-misc.js entirely, so hand edits there are lost.
+# Usage (from the repo root): py -I scripts/spcx/gen_spcx_misc.py . "<SAB Drive>/Summit/Docs/Extras/Team/SAB/Company Analisys/SpaceX/SpaceX Dashboard"
+# The dashboard is no longer in the repo (the sidebar tab was removed Dec 1 2026): its master copy is SAB's Drive folder.
+# Run this after any change to that dashboard; it rewrites spcx-misc.js entirely, so hand edits there are lost.
 import re, sys, pathlib
 
 root = pathlib.Path(sys.argv[1])
-dd = root / 'spacex-deep-dive' / 'js'
+if len(sys.argv) < 3: sys.exit('usage: gen_spcx_misc.py <repo root> <SpaceX Dashboard folder>')
+dd = pathlib.Path(sys.argv[2]) / 'js'
 out_js = root / 'js' / 'overviews' / 'spcx-misc.js'
 out_css = root / 'css' / 'spcx.css'
 old = out_js.read_text(encoding='utf-8').split('\n')

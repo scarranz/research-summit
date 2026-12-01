@@ -129,6 +129,8 @@ Mucho del análisis va a Miscellaneous. Unidades que dependen de Summit → ⏭�
 
 - 2026-12-01 · SAB: en Top Line ▸ Customers se quedan ambas partes sin repetir. La parte del dashboard ya no trae lo que el motor muestra (el texto de la Nota 3, "What each top customer buys", la columna "Who" de las clases); conserva la gráfica de concentración por periodo con "who A and B probably are", el ingreso por clase y cómo paga cada una, y los contratos de cómputo (generador §5a).
 
+- 2026-12-01 · **Paso 4 hecho:** se quitó la pestaña SpaceX del menú (index.html, nav.js, auth.js, topbar.css, netlify.toml) y la carpeta spacex-deep-dive/. El generador ahora lee el dashboard desde el Drive de SAB (copia maestra, idéntica a la del repo al borrarla). research/spacex/README.md y CLAUDE.md apuntan al perfil.
+
 ### Decisiones SAB — 2026-11-25 (auditoría completa contra la guía)
 - **Consenso:** el export único de Bloomberg (SPCX BBG CONSENSUS.xlsx, 25 nov 2026) es la fuente de `cons` (SPCX no está en BBG_CONSENSUS.txt).
 - **Trimestres ≠ año:** consenso trimestral solo hasta 4Q27 (cuadra ±5%); 2028 solo anual. Se dice en la nota de cada métrica.

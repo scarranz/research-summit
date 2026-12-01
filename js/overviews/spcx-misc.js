@@ -25,6 +25,7 @@ const TIP = { backgroundColor:'#1E2733', padding:9, titleFont:{weight:600}, body
 
 
 
+
 /* ───── helpers (dashboard core.js, drawn with the portal's components) ───── */
 /* Segmented control: <div class="fbg" id="x"><button class="fb active" data-v="a">A</button>…</div> */
 function pills(sel, onChange){

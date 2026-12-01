@@ -125,6 +125,8 @@ Mucho del análisis va a Miscellaneous. Unidades que dependen de Summit → ⏭�
 
 - 2026-12-01 · **Paso 2 hecho:** Customers (dashboard) debajo de Top Line ▸ Customers (motor), Segment economics debajo de Bottom Line ▸ Segments, y nueva pestaña Management ▸ Leadership & Ownership con la vista Management & ownership. Nada existente se borró. ⚠ Repetido a resolver en el paso 3: Top Line ▸ Customers muestra la concentración y "What each top customer buys" dos veces (motor + dashboard).
 
+- 2026-12-01 · **Paso 3 (primera pasada):** look del portal en todas las vistas del dashboard a la vez: el generador (§2b) hace que sec/tile/seg/chartBlock/table dibujen .ew-h, .ov-kpi, .mg-pill, chips .rs-leg + .ov-chart-card + "Period detail" (.rs-collap) y .twrap/.rt; estilos en css/spcx.css ("Portal skin"). 16 vistas sin errores. Falta la revisión de SAB sección por sección (lo hecho a mano dentro de cada vista — banners, listas, calculadoras — sigue con el look del dashboard).
+
 ### Decisiones SAB — 2026-11-25 (auditoría completa contra la guía)
 - **Consenso:** el export único de Bloomberg (SPCX BBG CONSENSUS.xlsx, 25 nov 2026) es la fuente de `cons` (SPCX no está en BBG_CONSENSUS.txt).
 - **Trimestres ≠ año:** consenso trimestral solo hasta 4Q27 (cuadra ±5%); 2028 solo anual. Se dice en la nota de cada métrica.

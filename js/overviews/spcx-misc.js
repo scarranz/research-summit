@@ -23,11 +23,12 @@ const C = { conn:'#2563EB', si:'#1E2733', space:'#93B1F0', steel:'#3E5A82', sky:
 const TIP = { backgroundColor:'#1E2733', padding:9, titleFont:{weight:600}, bodyFont:{size:11} };
 
 
-/* ───── helpers (dashboard core.js) ───── */
+
+/* ───── helpers (dashboard core.js, drawn with the portal's components) ───── */
 /* Segmented control: <div class="fbg" id="x"><button class="fb active" data-v="a">A</button>…</div> */
 function pills(sel, onChange){
-  $$(sel + ' .fb').forEach(b => b.onclick = () => {
-    $$(sel + ' .fb').forEach(x => x.classList.remove('active')); b.classList.add('active'); onChange(b.dataset.v);
+  $$(sel + ' .fb, ' + sel + ' .mg-pill').forEach(b => b.onclick = () => {
+    $$(sel + ' .fb, ' + sel + ' .mg-pill').forEach(x => x.classList.remove('active')); b.classList.add('active'); onChange(b.dataset.v);
   });
 }
 
@@ -61,8 +62,11 @@ function zoomable(chart){
    Clicking a legend item hides the series, drops it from the table and from the Total column. Nulls draw nothing. */
 function chartBlock(root, cfg){
   const hidden = new Set(cfg.hidden || []);
-  root.innerHTML = `<div class="leg"></div><div class="ch-wrap ${cfg.height||''}"><canvas></canvas></div>
-    <details class="tbl"><summary>${cfg.tableTitle || 'Data table'}</summary><div class="tw"></div><div class="tn"></div></details>`;
+  root.innerHTML = `<div class="mx-leg leg"></div><div class="ov-chart-card mx-chart"><div class="ov-chart-wrap ch-wrap ${cfg.height||''}"><canvas></canvas></div></div>
+    <div class="ov-fynote mx-zhint">Drag sideways to zoom, up or down to zoom values; double-click resets. Click a chip to hide a series.</div>
+    <div class="rs-collap mx-collap"><button type="button" class="rs-collap-h" data-selfwired="1"><span class="rs-collap-ic">▸</span> ${cfg.tableTitle || 'Period detail'}</button><div class="rs-collap-b" hidden><div class="tw"></div><div class="tn"></div></div></div>`;
+  { const hb = root.querySelector('.rs-collap-h'), bb = root.querySelector('.rs-collap-b');
+    hb.onclick = () => { bb.hidden = !bb.hidden; hb.querySelector('.rs-collap-ic').textContent = bb.hidden ? '▸' : '▾'; }; }
   const leg = root.querySelector('.leg'), tw = root.querySelector('.tw'), tn = root.querySelector('.tn'), cv = root.querySelector('canvas');
 
   const fmt = v => (cfg.fmt || (x => num(x)))(v);
@@ -118,20 +122,20 @@ function chartBlock(root, cfg){
 }
 
 function legend(el, items, hidden, onToggle){
-  el.innerHTML = items.map(it => `<span class="li${hidden.has(it.key)?' off':''}" data-k="${it.key}"><span class="${it.type==='line'?'ll':'ls'}" style="background:${it.dash ? 'repeating-linear-gradient(90deg,'+it.color+' 0 4px,transparent 4px 7px)' : (it.est ? it.color+'66' : it.color)}"></span>${it.label}</span>`).join('');
+  el.innerHTML = items.map(it => `<button type="button" class="rs-leg li${hidden.has(it.key)?' off':''}" data-k="${it.key}"><span class="${it.type==='line'?'rs-leg-line':'ave-leg-act'}" style="background:${it.dash ? 'repeating-linear-gradient(90deg,'+it.color+' 0 4px,transparent 4px 7px)' : (it.est ? it.color+'66' : it.color)}"></span>${it.label}</button>`).join('');
   el.querySelectorAll('.li').forEach(n => n.onclick = () => { const k = n.dataset.k; hidden.has(k) ? hidden.delete(k) : hidden.add(k); onToggle(); });
 }
 
 function table(cols, rows, est){
   est = est || new Set();
-  return `<table><thead><tr>${cols.map((c,i)=>`<th class="${est.has(i)?'est':''}">${c}</th>`).join('')}</tr></thead><tbody>` +
-    rows.map(r => `<tr>${r.map((c,i)=>`<td class="${est.has(i)?'est':''}">${c}</td>`).join('')}</tr>`).join('') + '</tbody></table>';
+  return `<div class="twrap mx-twrap"><table class="rt mx-tbl"><thead><tr>${cols.map((c,i)=>`<th class="${est.has(i)?'est':''}">${c}</th>`).join('')}</tr></thead><tbody>` +
+    rows.map(r => `<tr>${r.map((c,i)=>`<td class="${i===0?'mx-k':''}${est.has(i)?' est':''}">${c}</td>`).join('')}</tr>`).join('') + '</tbody></table></div>';
 }
 
 /* Section shell: title, one-line subtitle, optional controls, body, source note */
-const sec = (o) => `<section class="card"${o.id ? ` id="${o.id}"` : ''}><div class="ch"><div><div class="ct">${o.t}</div>${o.s ? `<div class="cs">${o.s}</div>` : ''}</div>${o.ctl || ''}</div><div class="cb">${o.b}</div>${o.n ? `<div class="snote">${o.n}</div>` : ''}</section>`;
-const tile = (l, v, s) => `<div class="sc"><div class="sl">${l}</div><div class="sv">${v}</div><div class="ss">${s}</div></div>`;
-const seg = (id, label, opts, active) => `<div><span class="ctl-l">${label}</span><div class="fbg" id="${id}">${opts.map(([v,t]) => `<button class="fb${v===active?' active':''}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
+const sec = (o) => `<section class="mx-sec"${o.id ? ` id="${o.id}"` : ''}><div class="ew-h">${o.t}</div>${o.s ? `<p class="mx-sub">${o.s}</p>` : ''}${o.ctl ? `<div class="mx-ctl">${o.ctl}</div>` : ''}<div class="mx-body">${o.b}</div>${o.n ? `<div class="ov-fynote mx-src">${o.n}</div>` : ''}</section>`;
+const tile = (l, v, s) => `<div class="ov-kpi"><div class="ov-kpi-l">${l}</div><div class="ov-kpi-v">${v}</div><div class="ov-kpi-d muted">${s}</div></div>`;
+const seg = (id, label, opts, active) => `<div class="mx-ctl-g"><span class="mx-ctl-l">${label}</span><span class="mg-seg" id="${id}">${opts.map(([v,t]) => `<button type="button" class="mg-pill${v===active?' active':''}" data-v="${v}">${t}</button>`).join('')}</span></div>`;
 
 /* ───── data (dashboard data.js, data-model.js, data-launch.js) ───── */
 /* ═════════════ DATA — frozen, nothing is fetched ═════════════
@@ -702,7 +706,7 @@ const FIN_DRIVERS = [
 
 registerView({ id:'fin',
   html: `
-  <div class="srow" id="fin-tiles"></div>
+  <div class="ov-kpis mx-kpis" id="fin-tiles"></div>
 
   ${sec({ t:'The forecast and what drives it', s:'Defaults are the Bloomberg consensus. Move a driver and every later year moves with it; Funding and Valuation follow',
     ctl:`<div class="ctls">${scenPills('fin-sc')}</div>`,
@@ -931,7 +935,7 @@ function cashFinance(f){
 
 registerView({ id:'cash',
   html: `
-  <div class="srow" id="cash-tiles"></div>
+  <div class="ov-kpis mx-kpis" id="cash-tiles"></div>
 
   ${sec({ t:'Funding the plan', s:'The cash flow is Bloomberg consensus; you choose only how the gap is filled',
     b:`<div class="calc">
@@ -1148,7 +1152,7 @@ registerView({ id:'val',
 /* AI & compute (SI segment) — the revenue is real, so is the concentration */
 registerView({ id:'si',
   html: `
-  <div class="srow">
+  <div class="ov-kpis mx-kpis">
     ${tile('SI revenue · 9M26', usd(SI.total[1]), '<span class="up">+380%</span>; 40% of group revenue')}
     ${tile('Nameplate compute', SI.gw[1] + ' GW', 'From ' + SI.gw[0] + ' GW; plan: 13 GW by end-2027')}
     ${tile('Backlog', usd(SI.backlog,0), '~' + usd(SI.backlog12m,0) + ' expected within 12 months')}
@@ -1221,7 +1225,7 @@ registerView({ id:'si',
 /* Starship & launch — the variable that decides everything */
 registerView({ id:'ship',
   html: `
-  <div class="srow">
+  <div class="ov-kpis mx-kpis">
     ${tile('Launches · 9M26', SPACE.launches[1], '<span class="dn">−12%</span> vs ' + SPACE.launches[0] + ' in 9M25')}
     ${tile('Mass to orbit · 9M26', num(SPACE.massT[1]) + ' t', '<span class="dn">−7%</span> vs ' + num(SPACE.massT[0]) + ' t')}
     ${tile('Space adj. EBITDA · 9M26', usd(SPACE.ebitda[1]), 'From +' + usd(SPACE.ebitda[0]) + '; Starship R&D up')}
@@ -1419,7 +1423,7 @@ registerView({ id:'ship',
 /* Starlink (Connectivity) — the only segment that funds the rest */
 registerView({ id:'conn',
   html: `
-  <div class="srow">
+  <div class="ov-kpis mx-kpis">
     ${tile('Consumer subscribers', num(CONN.subs[1],1) + 'M', '<span class="up">+89%</span> from ' + CONN.subs[0] + 'M a year earlier')}
     ${tile('Consumer ARPU · 9M', '$' + CONN.arpu[1] + '/mo', 'From $' + CONN.arpu[0] + '; back up to $' + CONN.arpuQ3 + ' in Q3')}
     ${tile('Segment adj. EBITDA · 9M', usd(CONN.ebitda[1]), '<span class="up">+60%</span>; op. income ' + usd(IS9M.opinc.conn[1]))}
@@ -1478,7 +1482,7 @@ registerView({ id:'conn',
 /* Orbital compute — physics sound, economics hang on one variable */
 registerView({ id:'orb',
   html: `
-  <div class="srow">
+  <div class="ov-kpis mx-kpis">
     ${tile('Orbital revenue today', '$0', 'All $10.9B of 9M SI revenue is earned on the ground')}
     ${tile('Launch cost needed', '~$100/kg', 'Threshold in the S-1, per Clear Street')}
     ${tile('Deutsche Bank crossover', '$154/kg', 'Full Starship reuse, ~2032')}
@@ -1535,7 +1539,7 @@ registerView({ id:'orb',
 /* Defense — the revenue that keeps growing, and the rules of the road */
 registerView({ id:'def',
   html: `
-  <div class="srow">
+  <div class="ov-kpis mx-kpis">
     ${tile('Defense obligations · FY26 to date', usd(DEF.oblig9M26), 'First 3 quarters of US fiscal 2026 vs ' + usd(DEF.obligFY25) + ' in all of FY25 (Bloomberg Government)')}
     ${tile('Federal share of 2025 revenue', '~20%', 'Needham')}
     ${tile('Government share, Q4 2026', '< 10%', 'Musk on X, Nov 6 (press); < 5% a year from now')}
@@ -1715,7 +1719,7 @@ const TGT_TOPIC = [['all','All'],['rev','Revenue'],['gw','Compute build'],['ship
 
 registerView({ id:'tgt',
   html: `
-  <div class="srow" id="tgt-tiles"></div>
+  <div class="ov-kpis mx-kpis" id="tgt-tiles"></div>
 
   ${sec({ t:'What was promised, and what happened', s:'Public targets from Musk, Shotwell and the CFO, each checked against the source named',
     ctl:`<div class="ctls">${seg('tgt-f','Topic',TGT_TOPIC,'all')}</div>`,
@@ -1877,7 +1881,7 @@ registerView({ id:'src',
     paid <strong>34.5%</strong> on contracts either side can end on 90 days’ notice. Below them sits a broad base of Starlink subscribers,
     enterprises, governments and launch customers.</p>
 
-    <div class="srow">
+    <div class="ov-kpis mx-kpis">
       ${tile('Customer B · 3Q26', '34.5%', 'Of group revenue, SI only (Q3 10-Q). 19.5% in 2Q26')}
       ${tile('Customer A · 3Q26', '16.6%', 'All three segments. 20.9% of FY2025 (424B4)')}
       ${tile('Two customers · 3Q26', '51.1%', 'A + B; no other customer above 10%')}
@@ -1942,7 +1946,7 @@ registerView({ id:'src',
           ['<b>Google</b>', 'Jun 5 2026', '$920M a month (~$29.7B headline)', '~110,000 NVIDIA GPUs', 'Oct 2026 to Jun 2029. Delivery deadline Sep 30 2026, then a one-month grace before Google may terminate or take less capacity at a lower fee. Either side may exit on 90 days’ notice after Dec 31 2026.', 'Needham, Jul 7 2026 ' + tagS],
           ['<b>Reflection AI</b>', 'Jun 22 2026', '$150M a month (~$6.3B to 2029)', 'NVIDIA GB300, Colossus 2', 'From Jul 1 2026. 90 days’ notice by either side after an initial three months.', 'Needham, Jul 7 2026; press ' + tagP]
         ])}</div>
-        <div class="srow" style="margin-top:18px">
+        <div class="ov-kpis mx-kpis" style="margin-top:18px">
           ${tile('Three contracts, per month', '$2.3B', '~$27.8B a year at full fee (our sum; Google and Reflection unverified)')}
           ${tile('Backlog · Sep 30 2026', '$63B', '$17.5B already deferred revenue; ~$42B within a year')}
           ${tile('Backlog · Dec 31 2025', '$28.4B', 'Before any compute contract (424B4)')}
@@ -2065,7 +2069,7 @@ registerView({ id:'src',
     <p class="lede">Starlink earns the money. <strong>SI</strong> turned profitable in 3Q26 once its GPUs were rented out instead of used for training.
     <strong>Space</strong> spends its revenue on Starship development and books nothing for the Starlink launches that fill most of its manifest.</p>
 
-    <div class="srow">
+    <div class="ov-kpis mx-kpis">
       ${tile('Connectivity · 3Q26', usd(last(SX_SEG.q.conn.oi)), 'Operating income, ' + pfmt(last(SX_SEG.q.conn.oi) / last(SX_SEG.q.conn.rev) * 100) + ' margin')}
       ${tile('SI · 3Q26', usd(last(SX_SEG.q.si.oi)), 'Operating income; $1.6B before $1.2B of Cursor stock pay')}
       ${tile('Space · 3Q26', usd(last(SX_SEG.q.space.oi)), 'R&amp;D (mostly Starship) ' + usd(last(SX_SEG.q.space.rnd)) + ' on ' + usd(last(SX_SEG.q.space.rev)) + ' revenue')}
@@ -2295,7 +2299,7 @@ const OWN_LOCK = [
 
 registerView({ id:'own',
   html: `
-  <div class="srow" id="own-tiles"></div>
+  <div class="ov-kpis mx-kpis" id="own-tiles"></div>
 
   ${sec({ t:'Leadership', s:'Three executive officers and eight directors; the founder chairs the board and runs the company',
     b:`<div class="tw" id="own-lead"></div>

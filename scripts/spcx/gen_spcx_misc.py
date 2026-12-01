@@ -18,8 +18,8 @@ def must_replace(s, a, b, label):
 # 1) Header of the current port: imports, query root, registerView, formatters, palette (lines up to the helpers marker)
 hi = next(i for i, l in enumerate(old) if l.startswith('/* ───── helpers'))
 header = '\n'.join(old[:hi])
-header = must_replace(header, 'revamp of\n// Nov 25 2026)', 'revamp of\n// Nov 25 2026; re-synced Dec 1 2026 from spacex-deep-dive/ with the generator described in docs/profiles/SPCX.md)', 'header date')
-header = must_replace(header, "function registerView(v){ VIEWS[v.id] = { ...v, built:false }; }",
+if "re-synced Dec 1 2026" not in header: header = must_replace(header, 'revamp of\n// Nov 25 2026)', 'revamp of\n// Nov 25 2026; re-synced Dec 1 2026 from spacex-deep-dive/ with the generator described in docs/profiles/SPCX.md)', 'header date')
+if "v.css lives in" not in header: header = must_replace(header, "function registerView(v){ VIEWS[v.id] = { ...v, built:false }; }",
                       "function registerView(v){ VIEWS[v.id] = { ...v, built:false }; }   // v.css lives in css/spcx.css (#v-<id> → #spx-<id>)", 'registerView')
 
 # 2) Helpers = dashboard core.js after its globals (VIEWS, $, formatters, palette, Chart.defaults, TIP stay out:
@@ -28,7 +28,41 @@ core = (dd / 'core.js').read_text(encoding='utf-8')
 core = core[core.index('\n', core.index('const TIP = ')) + 1:]
 core = must_replace(core, "pointRadius: s.type === 'line' ? 3 : 0,",
                     "pointRadius: s.type === 'line' ? (cfg.pointRadius != null ? cfg.pointRadius : 3) : 0,", 'pointRadius')
-helpers = '/* ───── helpers (dashboard core.js) ───── */\n' + core.strip('\n')
+
+# 2b) Portal skin (step 3 of the Dec 1 2026 move; SAB: "the dashboard kit does not feel like the portal"). The views keep
+#     calling the same five helpers; what they draw is now the portal's own components, as in googl-misc.js:
+#     chips .rs-leg (hide a series in chart AND table), .ov-chart-card, zoom hint .ov-fynote, "Period detail" in a
+#     .rs-collap, tables .twrap/.rt, section titles .ew-h, KPI tiles .ov-kpi, toggles .mg-seg/.mg-pill.
+SKIN = [
+ ("""  root.innerHTML = `<div class="leg"></div><div class="ch-wrap ${cfg.height||''}"><canvas></canvas></div>
+    <details class="tbl"><summary>${cfg.tableTitle || 'Data table'}</summary><div class="tw"></div><div class="tn"></div></details>`;
+  const leg = root.querySelector('.leg'),""",
+  """  root.innerHTML = `<div class="mx-leg leg"></div><div class="ov-chart-card mx-chart"><div class="ov-chart-wrap ch-wrap ${cfg.height||''}"><canvas></canvas></div></div>
+    <div class="ov-fynote mx-zhint">Drag sideways to zoom, up or down to zoom values; double-click resets. Click a chip to hide a series.</div>
+    <div class="rs-collap mx-collap"><button type="button" class="rs-collap-h" data-selfwired="1"><span class="rs-collap-ic">▸</span> ${cfg.tableTitle || 'Period detail'}</button><div class="rs-collap-b" hidden><div class="tw"></div><div class="tn"></div></div></div>`;
+  { const hb = root.querySelector('.rs-collap-h'), bb = root.querySelector('.rs-collap-b');
+    hb.onclick = () => { bb.hidden = !bb.hidden; hb.querySelector('.rs-collap-ic').textContent = bb.hidden ? '▸' : '▾'; }; }
+  const leg = root.querySelector('.leg'),""", 'chartBlock markup'),
+ ("""  el.innerHTML = items.map(it => `<span class="li${hidden.has(it.key)?' off':''}" data-k="${it.key}"><span class="${it.type==='line'?'ll':'ls'}" style="background:${it.dash ? 'repeating-linear-gradient(90deg,'+it.color+' 0 4px,transparent 4px 7px)' : (it.est ? it.color+'66' : it.color)}"></span>${it.label}</span>`).join('');
+  el.querySelectorAll('.li').forEach(""",
+  """  el.innerHTML = items.map(it => `<button type="button" class="rs-leg li${hidden.has(it.key)?' off':''}" data-k="${it.key}"><span class="${it.type==='line'?'rs-leg-line':'ave-leg-act'}" style="background:${it.dash ? 'repeating-linear-gradient(90deg,'+it.color+' 0 4px,transparent 4px 7px)' : (it.est ? it.color+'66' : it.color)}"></span>${it.label}</button>`).join('');
+  el.querySelectorAll('.li').forEach(""", 'legend chips'),
+ ("""  return `<table><thead>""", """  return `<div class="twrap mx-twrap"><table class="rt mx-tbl"><thead>""", 'table open'),
+ ("""`<tr>${r.map((c,i)=>`<td class="${est.has(i)?'est':''}">${c}</td>`).join('')}</tr>`).join('') + '</tbody></table>';""",
+  """`<tr>${r.map((c,i)=>`<td class="${i===0?'mx-k':''}${est.has(i)?' est':''}">${c}</td>`).join('')}</tr>`).join('') + '</tbody></table></div>';""", 'table close'),
+ ("""const sec = (o) => `<section class="card"${o.id ? ` id="${o.id}"` : ''}><div class="ch"><div><div class="ct">${o.t}</div>${o.s ? `<div class="cs">${o.s}</div>` : ''}</div>${o.ctl || ''}</div><div class="cb">${o.b}</div>${o.n ? `<div class="snote">${o.n}</div>` : ''}</section>`;""",
+  """const sec = (o) => `<section class="mx-sec"${o.id ? ` id="${o.id}"` : ''}><div class="ew-h">${o.t}</div>${o.s ? `<p class="mx-sub">${o.s}</p>` : ''}${o.ctl ? `<div class="mx-ctl">${o.ctl}</div>` : ''}<div class="mx-body">${o.b}</div>${o.n ? `<div class="ov-fynote mx-src">${o.n}</div>` : ''}</section>`;""", 'sec'),
+ ("""const tile = (l, v, s) => `<div class="sc"><div class="sl">${l}</div><div class="sv">${v}</div><div class="ss">${s}</div></div>`;""",
+  """const tile = (l, v, s) => `<div class="ov-kpi"><div class="ov-kpi-l">${l}</div><div class="ov-kpi-v">${v}</div><div class="ov-kpi-d muted">${s}</div></div>`;""", 'tile'),
+ ("""const seg = (id, label, opts, active) => `<div><span class="ctl-l">${label}</span><div class="fbg" id="${id}">${opts.map(([v,t]) => `<button class="fb${v===active?' active':''}" data-v="${v}">${t}</button>`).join('')}</div></div>`;""",
+  """const seg = (id, label, opts, active) => `<div class="mx-ctl-g"><span class="mx-ctl-l">${label}</span><span class="mg-seg" id="${id}">${opts.map(([v,t]) => `<button type="button" class="mg-pill${v===active?' active':''}" data-v="${v}">${t}</button>`).join('')}</span></div>`;""", 'seg'),
+]
+for a, b, label in SKIN:
+    core = must_replace(core, a, b, 'skin: ' + label)
+# pills() drives both the portal toggles (.mg-pill) and the few dashboard ones a view writes by hand (.fb)
+core = must_replace(core, "$$(sel + ' .fb').forEach(b => b.onclick", "$$(sel + ' .fb, ' + sel + ' .mg-pill').forEach(b => b.onclick", 'pills 1')
+core = must_replace(core, "$$(sel + ' .fb').forEach(x => x.classList", "$$(sel + ' .fb, ' + sel + ' .mg-pill').forEach(x => x.classList", 'pills 2')
+helpers = '/* ───── helpers (dashboard core.js, drawn with the portal\'s components) ───── */\n' + core.strip('\n')
 
 # 3) Data, verbatim
 data = '/* ───── data (dashboard data.js, data-model.js, data-launch.js) ───── */\n' + '\n'.join(
@@ -49,6 +83,7 @@ views, css = [], []
 for k in ORDER:
     src = (dd / 'views' / (k + '.js')).read_text(encoding='utf-8')
     src = src.replace('Cash &amp; financing', 'Funding').replace('Cash & financing', 'Funding')
+    src = src.replace('class="srow"', 'class="ov-kpis mx-kpis"')   # KPI rows: the portal's tile grid
     m = re.search(r"\n(\s*)css:\s*`(.*?)`,\n", src, re.S)
     if m:
         css.append('/* ' + k + ' */\n' + m.group(2).replace('#v-' + k, '#spx-' + k).strip())
@@ -58,7 +93,7 @@ for k in ORDER:
 # 6) Keep the port's own tail: the Valuation ▸ Historic Multiple view and the portal exports
 vi = next(i for i, l in enumerate(old) if l.startswith('/* ───── Valuation ▸ Historic Multiple'))
 tail = '\n'.join(old[vi:])
-tail = must_replace(tail, "  { k:'ship', l:'Starship & Launch' },\n", "  { k:'ship', l:'Starship & Launch' },\n  { k:'lch',  l:'Launch & Mass to Orbit' },\n", 'tabs')
+if "k:'lch'" not in tail: tail = must_replace(tail, "  { k:'ship', l:'Starship & Launch' },\n", "  { k:'ship', l:'Starship & Launch' },\n  { k:'lch',  l:'Launch & Mass to Orbit' },\n", 'tabs')
 # The dashboard now carries a last close; the live quote still replaces it (spcxMiscWire)
 out_js.write_text('\n\n'.join([header, helpers, data, engine] + views + [tail]).rstrip('\n') + '\n', encoding='utf-8', newline='\n')
 

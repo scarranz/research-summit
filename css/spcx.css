@@ -136,6 +136,32 @@
 /* A dashboard view placed under an existing engine pane (Top Line ▸ Customers, Bottom Line ▸ Segments) */
 .spx-after{margin-top:44px;padding-top:28px;border-top:1px solid var(--bdr)}
 
+/* ── Portal skin (Dec 1 2026): the dashboard views draw the portal's own components (see gen_spcx_misc.py §2b).
+   These copy the Misc rules other profiles get in css/overview.css (.mx-*), scoped here, and win over the
+   dashboard-kit rules above where both apply. */
+.ov-spcx-dd .spx{gap:30px}
+.ov-spcx-dd .spx .mx-sec .ew-h{margin-top:0}
+.ov-spcx-dd .spx .mx-sub{font-size:12.5px;line-height:1.6;color:var(--blue);margin:-2px 0 10px;max-width:880px}
+.ov-spcx-dd .spx .mx-ctl{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.ov-spcx-dd .spx .mx-ctl .ctls{gap:10px 18px}
+.ov-spcx-dd .spx .mx-ctl-g{display:inline-flex;align-items:center;gap:7px}
+.ov-spcx-dd .spx .mx-ctl-l{font-size:10.5px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+.ov-spcx-dd .spx .mx-src{margin:10px 0 0}
+.ov-spcx-dd .spx .mx-leg{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
+.ov-spcx-dd .spx .mx-chart{margin:0 0 6px}
+.ov-spcx-dd .spx .mx-zhint{margin:4px 0 0;padding:6px 12px;background:transparent;border:none}
+.ov-spcx-dd .spx .mx-collap{margin:6px 0}
+.ov-spcx-dd .spx .mx-kpis{margin:4px 0 6px}
+.ov-spcx-dd .spx .ov-kpi{min-width:0}
+.ov-spcx-dd .spx .ov-kpi-v{font-size:18px}
+.ov-spcx-dd .spx .mx-twrap{margin:0 0 8px;overflow-x:auto}
+.ov-spcx-dd .spx .mx-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.ov-spcx-dd .spx .mx-tbl td,.ov-spcx-dd .spx .mx-tbl th{padding:7px 10px;border-bottom:1px solid var(--bdr);vertical-align:top;line-height:1.5;color:var(--navy);background:transparent;position:static}
+.ov-spcx-dd .spx .mx-tbl thead th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);border-bottom:2px solid var(--bdr)}
+.ov-spcx-dd .spx .mx-tbl td.mx-k{font-weight:700;white-space:nowrap;text-align:left}
+.ov-spcx-dd .spx .mx-tbl th:first-child{text-align:left}
+.ov-spcx-dd .spx .mx-tbl td.est,.ov-spcx-dd .spx .mx-tbl th.est{color:var(--steel);font-style:italic}
+
 /* >>> generated: dashboard view styles (gen_spcx_misc.py) */
 /* fin */
 #spx-fin table.isx{font-size:11.5px;table-layout:fixed}#spx-fin table.isx td,#spx-fin table.isx th{padding:5px 8px}#spx-fin table.isx th:first-child{width:230px}#spx-fin table.isx td:first-child{white-space:normal}

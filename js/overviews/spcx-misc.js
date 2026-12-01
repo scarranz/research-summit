@@ -24,6 +24,7 @@ const TIP = { backgroundColor:'#1E2733', padding:9, titleFont:{weight:600}, body
 
 
 
+
 /* ───── helpers (dashboard core.js, drawn with the portal's components) ───── */
 /* Segmented control: <div class="fbg" id="x"><button class="fb active" data-v="a">A</button>…</div> */
 function pills(sel, onChange){
@@ -1877,9 +1878,7 @@ registerView({ id:'src',
 
   registerView({ id:'cust',
     html: `
-    <p class="lede">Two unnamed customers paid <strong>more than half of 3Q26 revenue</strong>. One of them, a single compute customer,
-    paid <strong>34.5%</strong> on contracts either side can end on 90 days’ notice. Below them sits a broad base of Starlink subscribers,
-    enterprises, governments and launch customers.</p>
+    
 
     <div class="ov-kpis mx-kpis">
       ${tile('Customer B · 3Q26', '34.5%', 'Of group revenue, SI only (Q3 10-Q). 19.5% in 2Q26')}
@@ -1888,17 +1887,13 @@ registerView({ id:'src',
       ${tile('Receivables', '27.7%', 'Owed by one customer at Sep 30 2026 (Q3 10-Q)')}
     </div>
 
-    ${sec({ t:'Concentration: two customers, neither named', s:'The filing gives shares; who they are is our inference',
+    ${sec({ t:'Concentration over time, and who A and B probably are', s:'The filing gives shares; who they are is our inference',
       ctl:`<div class="ctls">${seg('cust-p','Period',[['q','Quarters'],['y','Full years']],'q')}${seg('cust-u','Show',[['pct','% of revenue'],['usd','Implied $']],'pct')}</div>`,
       b:`<div id="cust-c"></div>
         <div class="cols2" style="margin-top:22px">
           <div>
-            <div class="pt">What the 10-Q says <span class="tag ok">Filing · verbatim</span></div>
-            <blockquote>“Revenue from Customer A relates to all three segments and revenue from Customer B relates to the SI segment.
-            No other customers represented more than 10% of consolidated revenue during the three and nine months ended September 30, 2026 and 2025.
-            As of September 30, 2026, one customer represented 27.7% of Accounts receivable, net. No customer represented 10% or more
-            of Accounts receivable, net as of December 31, 2025.”<span class="w">Q3 2026 Form 10-Q, Note 3, Concentration of risk</span></blockquote>
-            <blockquote style="margin-top:10px">“In addition, a significant portion of our AI infrastructure revenue is concentrated in a small number of customers.
+            <div class="pt">The 90-day exit <span class="tag ok">Filing · verbatim</span></div>
+            <blockquote>“In addition, a significant portion of our AI infrastructure revenue is concentrated in a small number of customers.
             Our cloud services agreements generally provide for monthly fees and, after an initial period inclusive of capacity ramp
             (generally, a number of months), may be terminated by either party upon 90 days’ notice.”<span class="w">Q2 2026 Form 10-Q, Item 1A, Risk factors</span></blockquote>
           </div>
@@ -1913,30 +1908,18 @@ registerView({ id:'src',
         </div>`,
       n:'Shares: 424B4 Note 3 (FY2023–FY2025), Q2 2026 10-Q and Q3 2026 10-Q Note 3. Year-to-date: Customer A 19.9% (6M25), 17.9% (6M26), 21.6% (9M25), 17.3% (9M26); Customer B 12.2% (6M26), 24.2% (9M26). First and fourth quarters are not disclosed. "Implied $" is our arithmetic (share × reported revenue). Identities are our inference, not disclosures.' })}
 
-    ${sec({ t:'What each top customer buys', s:'The two the filings size, then the compute customers named anywhere',
-      b:`<div class="tw txt">${table(['Customer','What it buys','Share / size','Source','Basis'], [
-        ['<b>Customer A</b><br><span style="color:var(--mu)">inferred: U.S. government</span>', 'Launches, Starlink and Starshield, and SI. All three segments (filing).', '20.9% of FY2025 (~$3.9B)<br>16.6% of 3Q26 (~$2.4B)', '424B4 Note 3; Q3 2026 10-Q Note 3', tagF + ' share<br>' + tagI + ' identity'],
-        ['<b>Customer B</b><br><span style="color:var(--mu)">inferred: Anthropic</span>', 'SI only. By size, reserved GPU capacity at Colossus.', '19.5% of 2Q26 (~$1.5B)<br>34.5% of 3Q26 (~$5.0B)', 'Q2 and Q3 2026 10-Q Note 3', tagF + ' share<br>' + tagI + ' identity'],
-        ['<b>Anthropic</b>', '~325,000 NVIDIA GPUs at Colossus and Colossus II', '$1.25B a month through May 2029', '424B4, Business', tagF],
-        ['<b>Google</b>', '~110,000 NVIDIA GPUs plus CPUs, memory and infrastructure', '$920M a month, Oct 2026 to Jun 2029', 'Needham (Jul 7 2026); named on the Q2 2026 call', tagS + ' terms<br>' + tagC + ' name'],
-        ['<b>Reflection AI</b>', 'NVIDIA GB300 capacity at Colossus 2', '$150M a month from Jul 1 2026', 'Needham (Jul 7 2026), press reports', tagP],
-        ['<b>Named enterprises</b>', 'Starlink for fleets: United Airlines, Carnival, Maersk, John Deere', 'Not disclosed', '424B4, Business', tagF],
-        ['<b>Mobile carriers</b>', 'Starlink Mobile: T-Mobile, One NZ, Optus, Telstra, Rogers, KDDI and others', 'Not disclosed', '424B4, Business', tagF]
-      ])}</div>`,
-      n:'Shares are the filings’; dollar sizes in brackets are our arithmetic on reported revenue. The Google and Reflection AI terms come from Needham’s initiation (Jul 7 2026), which cites SpaceX filings we have not been able to match. They are not in the 424B4 or the two 10-Qs. Google is named as a compute customer on the Q2 2026 call (Aug 4 2026).' })}
-
-    ${sec({ t:'Customer classes and the revenue they pay', s:'FY2025 was before the compute contracts; nine months of 2026 are not',
+    ${sec({ t:'Revenue by customer class and how each pays', s:'FY2025 was before the compute contracts; nine months of 2026 are not',
       ctl:`<div class="ctls">${seg('cust-cu','Show',[['usd','$'],['pct','% of revenue']],'usd')}</div>`,
       b:`<div id="cust-l"></div>
-        <div class="tw txt" style="margin-top:18px">${table(['Class','Who (named in the filings)','How they pay','Revenue line'], [
-          ['<b>Consumers</b>', 'Residential and Roam subscribers: 13.6M at Sep 30 2026', '“a monthly subscription fee, which varies based on geographic market and download speed, plus typically a one-time upfront terminal cost”', 'Starlink consumer'],
-          ['<b>Enterprises, airlines and ships</b>', 'United Airlines, Carnival, Maersk, John Deere. About 12,000 planes contracted (Q3 call)', '“a combination of subscriptions, data consumption, capacity, or other pricing models”', 'Starlink enterprise & government'],
-          ['<b>Governments and defense</b>', 'U.S. government (Starshield, national-security launches, NASA); FEMA, NOAA and several foreign governments', '“long term contracts for Starshield”; fixed-price launch contracts', 'Starlink enterprise & government; Launch lines'],
-          ['<b>Mobile carriers</b>', 'T-Mobile, One NZ, Optus, Telstra, Rogers, KDDI, Salt, Entel, Kyivstar, VMO2', '“either a fixed fee or a per-mobile user fee-based amount”', 'Starlink enterprise & government'],
-          ['<b>Launch customers</b>', 'NASA, the NRO, Axiom Space, SES, Eutelsat, OneWeb', '“based on the type of rocket, mass to orbit, size of payload, and type of service”', 'Launch services; Launch & development'],
-          ['<b>AI labs</b>', 'Anthropic (424B4), Google (Q2 call), Reflection AI (press)', 'Fixed monthly fees for reserved compute capacity (Q3 10-Q, Note 2)', 'SI solutions & infrastructure'],
-          ['<b>Advertisers</b>', 'Advertisers on X', 'Ad products displayed on X', 'Advertising (X)'],
-          ['<b>Grok, X and Cursor users</b>', 'Consumers and enterprises; Cursor from Aug 14 2026 ($608M in 3Q26)', 'Subscriptions; license-, consumption- or outcome-based pricing for Grok Enterprise', 'SI solutions & infrastructure']
+        <div class="tw txt" style="margin-top:18px">${table(['Class','How they pay','Revenue line'], [
+          ['<b>Consumers</b>', '“a monthly subscription fee, which varies based on geographic market and download speed, plus typically a one-time upfront terminal cost”', 'Starlink consumer'],
+          ['<b>Enterprises, airlines and ships</b>', '“a combination of subscriptions, data consumption, capacity, or other pricing models”', 'Starlink enterprise & government'],
+          ['<b>Governments and defense</b>', '“long term contracts for Starshield”; fixed-price launch contracts', 'Starlink enterprise & government; Launch lines'],
+          ['<b>Mobile carriers</b>', '“either a fixed fee or a per-mobile user fee-based amount”', 'Starlink enterprise & government'],
+          ['<b>Launch customers</b>', '“based on the type of rocket, mass to orbit, size of payload, and type of service”', 'Launch services; Launch & development'],
+          ['<b>AI labs</b>', 'Fixed monthly fees for reserved compute capacity (Q3 10-Q, Note 2)', 'SI solutions & infrastructure'],
+          ['<b>Advertisers</b>', 'Ad products displayed on X', 'Advertising (X)'],
+          ['<b>Grok, X and Cursor users</b>', 'Subscriptions; license-, consumption- or outcome-based pricing for Grok Enterprise', 'SI solutions & infrastructure']
         ])}</div>`,
       n:'Revenue lines: 424B4 Note 3 (FY2025, adds to $18,674M) and the 1Q26 interim statements, Q2 and Q3 2026 10-Q (9M 2026, adds to $27,083M). Enterprise, airline, maritime, government and carrier revenue share one line; SpaceX does not split it. Quoted pricing text: 424B4, Business. Customer names: 424B4, except Google (Q2 2026 call), Reflection AI (press) and the planes figure (Q3 2026 call, Oct 20 2026).' })}
 

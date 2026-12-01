@@ -127,6 +127,8 @@ Mucho del análisis va a Miscellaneous. Unidades que dependen de Summit → ⏭�
 
 - 2026-12-01 · **Paso 3 (primera pasada):** look del portal en todas las vistas del dashboard a la vez: el generador (§2b) hace que sec/tile/seg/chartBlock/table dibujen .ew-h, .ov-kpi, .mg-pill, chips .rs-leg + .ov-chart-card + "Period detail" (.rs-collap) y .twrap/.rt; estilos en css/spcx.css ("Portal skin"). 16 vistas sin errores. Falta la revisión de SAB sección por sección (lo hecho a mano dentro de cada vista — banners, listas, calculadoras — sigue con el look del dashboard).
 
+- 2026-12-01 · SAB: en Top Line ▸ Customers se quedan ambas partes sin repetir. La parte del dashboard ya no trae lo que el motor muestra (el texto de la Nota 3, "What each top customer buys", la columna "Who" de las clases); conserva la gráfica de concentración por periodo con "who A and B probably are", el ingreso por clase y cómo paga cada una, y los contratos de cómputo (generador §5a).
+
 ### Decisiones SAB — 2026-11-25 (auditoría completa contra la guía)
 - **Consenso:** el export único de Bloomberg (SPCX BBG CONSENSUS.xlsx, 25 nov 2026) es la fuente de `cons` (SPCX no está en BBG_CONSENSUS.txt).
 - **Trimestres ≠ año:** consenso trimestral solo hasta 4Q27 (cuadra ±5%); 2028 solo anual. Se dice en la nota de cada métrica.

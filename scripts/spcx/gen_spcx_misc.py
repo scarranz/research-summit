@@ -77,6 +77,27 @@ if 'clear(){' not in model: sys.exit('clear() not inserted')
 model = model.replace('isNaN(m)', '!isFinite(m)').replace('isNaN(x)', '!isFinite(x)')
 engine = '/* ───── engine (dashboard model.js) ───── */\n' + model.strip('\n')
 
+# 5a) Customers sits under Top Line ▸ Customers (the segments engine), which already shows the 10-Q concentration text,
+#     the customer classes, the named customers and "What each top customer buys". SAB (Dec 1 2026): keep both, without
+#     repeating — so the dashboard part keeps only what the engine lacks: the concentration chart and who A and B probably
+#     are, revenue by class and how each pays, and the compute contracts.
+def cust_profile(src):
+    a = src.index('<p class="lede">'); b = src.index('</p>', a) + 4
+    src = src[:a] + src[b:]                                                            # lede: the engine opens the tab
+    a = src.index('<div class="pt">What the 10-Q says'); b = src.index('</blockquote>', a) + len('</blockquote>')
+    src = src[:a] + '<div class="pt">The 90-day exit <span class="tag ok">Filing · verbatim</span></div>' + src[b:]   # Note 3 text: shown above
+    src = must_replace(src, '<blockquote style="margin-top:10px">', '<blockquote>', 'cust quote margin')
+    a = src.index("${sec({ t:'What each top customer buys'"); b = src.index("${sec({ t:'Customer classes")
+    src = src[:a] + src[b:]                                                            # same table as the engine's section 5
+    a = src.index("table(['Class','Who (named in the filings)','How they pay','Revenue line'], ["); b = src.index('])}', a)
+    block = src[a:b].replace("['Class','Who (named in the filings)','How they pay','Revenue line']", "['Class','How they pay','Revenue line']")
+    block, n = re.subn(r"(\['<b>[^']*</b>', )'[^']*', ", r"\1", block)                 # "Who": the engine's Named on the record
+    if n != 8: sys.exit('cust: expected 8 class rows, got %d' % n)
+    src = src[:a] + block + src[b:]
+    src = must_replace(src, "t:'Concentration: two customers, neither named'", "t:'Concentration over time, and who A and B probably are'", 'cust conc title')
+    src = must_replace(src, "t:'Customer classes and the revenue they pay'", "t:'Revenue by customer class and how each pays'", 'cust classes title')
+    return src
+
 # 5) Views — every one except the Overview (the profile has its own). Misc tab names differ from the dashboard nav.
 ORDER = ['fin', 'cash', 'val', 'si', 'ship', 'lch', 'conn', 'orb', 'def', 'comp', 'risk', 'tgt', 'src', 'cust', 'segx', 'own']
 views, css = [], []
@@ -84,6 +105,8 @@ for k in ORDER:
     src = (dd / 'views' / (k + '.js')).read_text(encoding='utf-8')
     src = src.replace('Cash &amp; financing', 'Funding').replace('Cash & financing', 'Funding')
     src = src.replace('class="srow"', 'class="ov-kpis mx-kpis"')   # KPI rows: the portal's tile grid
+    if k == 'cust':
+        src = cust_profile(src)
     m = re.search(r"\n(\s*)css:\s*`(.*?)`,\n", src, re.S)
     if m:
         css.append('/* ' + k + ' */\n' + m.group(2).replace('#v-' + k, '#spx-' + k).strip())

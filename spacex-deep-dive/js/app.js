@@ -1,7 +1,7 @@
 /* ═════════════ APP — sidebar, top bar, routing ═════════════ */
 const NAV = [
   ['The company', [['ov','Overview'], ['fin','Financials'], ['cash','Cash & financing'], ['cust','Customers'], ['own','Management & ownership']]],
-  ['Segments',    [['segx','Segment economics'], ['conn','Starlink'], ['ship','Starship & launch'], ['si','AI & compute'], ['def','Defense']]],
+  ['Segments',    [['segx','Segment economics'], ['conn','Starlink'], ['ship','Starship & launch'], ['lch','Launch & mass to orbit'], ['si','AI & compute'], ['def','Defense']]],
   ['The thesis',  [['orb','Orbital compute'], ['comp','Why this operator'], ['risk','What can go wrong']]],
   ['Reference',   [['tgt','Stated targets'], ['src','Sources & open questions']]],
   ['Valuation',   [['val','Valuation']]]

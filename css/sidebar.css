@@ -176,9 +176,11 @@
 /* ─── Collapsed sidebar: a 64px icon rail (toggle = .lw .collapse, state in localStorage — js/nav.js) ─── */
 @media (min-width: 769px) {
   .shell.side-collapsed .side { width: 64px; padding: 18px 10px; overflow-x: hidden; }
-  .shell.side-collapsed .lw { flex-direction: column; gap: 12px; padding: 4px 0 16px; }
+  /* the toggle stays on the logo row, at the same height; the logo makes room for it */
+  .shell.side-collapsed .lw { justify-content: center; padding: 4px 0 16px; min-height: 26px; box-sizing: content-box; }
   .shell.side-collapsed .lw .collapse { margin-left: 0; }
-  .shell.side-collapsed .lnm { display: none; }
+  .shell.side-collapsed .lnm,
+  .shell.side-collapsed .logomark { display: none; }
   /* group labels become a thin divider */
   .shell.side-collapsed .snav-lbl { font-size: 0; height: 1px; padding: 0; margin: 10px 8px; background: var(--bdr); }
   /* buttons keep only their icon; the label shows as a tooltip (title, set by nav.js) */

@@ -123,6 +123,8 @@ Mucho del análisis va a Miscellaneous. Unidades que dependen de Summit → ⏭�
 
 - 2026-12-01 · SAB: el SpaceX del menú izquierdo (spacex-deep-dive/, PR #171/#172) se muda al perfil y la pestaña del menú se quita (rama fix/add-company-ticker-lookup, PR #174). Mapa aprobado: Overview → Overview del perfil; Financials, Funding, Valuation y las vistas temáticas + Launch & Mass to Orbit → Misc; Customers → Top Line ▸ Customers; Segment economics → Bottom Line ▸ Segments; Management & ownership → Management ▸ Ownership. **Paso 1 hecho:** `spcx-misc.js` regenerado desde spacex-deep-dive/ con `scripts/spcx/gen_spcx_misc.py` (mismos ajustes del port del 25 nov; CSS de cada vista en css/spcx.css entre marcadores). Misc = 13 sub-tabs (+ Launch); cust/segx/own ya compilados en el archivo, se montan en el paso 2. Revisado en harness: 16 vistas sin errores ni NaN. Cuando se borre spacex-deep-dive/ (paso 4), spcx-misc.js pasa a ser la fuente y el generador queda solo como registro.
 
+- 2026-12-01 · **Paso 2 hecho:** Customers (dashboard) debajo de Top Line ▸ Customers (motor), Segment economics debajo de Bottom Line ▸ Segments, y nueva pestaña Management ▸ Leadership & Ownership con la vista Management & ownership. Nada existente se borró. ⚠ Repetido a resolver en el paso 3: Top Line ▸ Customers muestra la concentración y "What each top customer buys" dos veces (motor + dashboard).
+
 ### Decisiones SAB — 2026-11-25 (auditoría completa contra la guía)
 - **Consenso:** el export único de Bloomberg (SPCX BBG CONSENSUS.xlsx, 25 nov 2026) es la fuente de `cons` (SPCX no está en BBG_CONSENSUS.txt).
 - **Trimestres ≠ año:** consenso trimestral solo hasta 4Q27 (cuadra ±5%); 2028 solo anual. Se dice en la nota de cada métrica.

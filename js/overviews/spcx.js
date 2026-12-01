@@ -459,17 +459,19 @@ function deepDiveHtml(c){
       '<button type="button" class="dd-tab" data-dd="bottomline">Bottom Line</button>'+
       '<button type="button" class="dd-tab" data-dd="evolution">Evolution</button>'+
       '<button type="button" class="dd-tab" data-dd="valuation">Valuation</button>'+
+      '<button type="button" class="dd-tab" data-dd="management">Management</button>'+
       '<button type="button" class="dd-tab" data-dd="misc">Miscellaneous</button>'+
     '</div>';
   h+=subtabs('topline', [
     { k:'segov', l:'General', body:segmentsOverviewHtml('SPCX') },
     { k:'segdrv', l:'Segments', body:segmentsHtml('SPCX') },
     { k:'segoth', l:'Other', body:segmentsOtherHtml('SPCX') },
-    { k:'segcus', l:'Customers', body:segmentsCustomersHtml('SPCX') },
-  ], false);   // TL-GEN · TL-SEG · TL-OTH · TL-CUS
-  h+=subtabs('bottomline', [ { k:'margins', l:'General', body:spcxBlGeneralHtml() }, { k:'segments', l:'Segments', body:spcxBlSegmentsHtml() } ], true);   // BL-GEN · BL-SEG (spcx-bl.js, copy of googl-bl.js)
+    { k:'segcus', l:'Customers', body:segmentsCustomersHtml('SPCX')+'<div class="spx-after">'+spcxMiscHtml('cust')+'</div>' },
+  ], false);   // TL-GEN · TL-SEG · TL-OTH · TL-CUS (+ the sidebar dashboard's Customers view, moved here Dec 1 2026)
+  h+=subtabs('bottomline', [ { k:'margins', l:'General', body:spcxBlGeneralHtml() }, { k:'segments', l:'Segments', body:spcxBlSegmentsHtml()+'<div class="spx-after">'+spcxMiscHtml('segx')+'</div>' } ], true);   // BL-GEN · BL-SEG (spcx-bl.js, copy of googl-bl.js; + the dashboard's Segment economics view)
   h+=subtabs('evolution', [ { k:'results', l:'Results', body:resultsHtml('SPCX') } ], true);   // EV-RES (Earnings and Estimates follow)
   h+=subtabs('valuation', [ { k:'histmult', l:'Historic Multiple', body:spcxHistMult.body() }, { k:'peers', l:'Peers', body:spcxValuationPeersBody() } ], true);   // VA-HIST (spcx-histmult.js) · VA-PEERS (same map + table as OV-6). VA-TM, VA-SUB, VA-SENS need a Summit model: the scenario valuation lives in Miscellaneous.
+  h+=subtabs('management', [ { k:'ownership', l:'Leadership & Ownership', body:spcxMiscHtml('own') } ], true);   // the dashboard's Management & ownership view (MG-OWN); MG-TEAM/GOV/TRACK not built
   h+=subtabs('misc', SPCX_MISC_TABS.map(function(t){ return { k:t.k, l:t.l, body:spcxMiscHtml(t.k) }; }), true);
   h+='</div>';
   return h;
@@ -479,12 +481,13 @@ function buildSub(root, group, key){
   if(group==='topline'){
     if(key==='segdrv') requestAnimationFrame(function(){ initSegments(root, 'SPCX'); });
     else if(key==='segoth') requestAnimationFrame(function(){ initSegmentsOther(root, 'SPCX'); });
-    else if(key==='segcus') requestAnimationFrame(function(){ initSegmentsCustomers(root, 'SPCX'); });
+    else if(key==='segcus') requestAnimationFrame(function(){ initSegmentsCustomers(root, 'SPCX'); spcxMiscBuild(root, 'cust'); });
     else requestAnimationFrame(function(){ initSegmentsOverview(root, 'SPCX'); });
     return;
   }
   if(group==='bottomline' && key==='margins') requestAnimationFrame(function(){ spcxBlGeneralBuild(root); });
-  else if(group==='bottomline' && key==='segments') requestAnimationFrame(function(){ spcxBlSegmentsBuild(root); });
+  else if(group==='bottomline' && key==='segments') requestAnimationFrame(function(){ spcxBlSegmentsBuild(root); spcxMiscBuild(root, 'segx'); });
+  else if(group==='management') requestAnimationFrame(function(){ spcxMiscBuild(root, 'own'); });
   else if(group==='misc' || group==='bottomline') requestAnimationFrame(function(){ spcxMiscBuild(root, key); });
   else if(group==='valuation'){
     if(key==='histmult') requestAnimationFrame(function(){ spcxHistMult.init(root); });
@@ -555,7 +558,7 @@ function init(c){
 }
 function deepDiveInit(c){
   var root=document.getElementById('co-detailview'); if(!root) return;
-  wireDD(root); wireSubtabs(root,'topline'); wireSubtabs(root,'bottomline'); wireSubtabs(root,'evolution'); wireSubtabs(root,'valuation'); wireSubtabs(root,'misc'); wireModal(root);
+  wireDD(root); wireSubtabs(root,'topline'); wireSubtabs(root,'bottomline'); wireSubtabs(root,'evolution'); wireSubtabs(root,'valuation'); wireSubtabs(root,'management'); wireSubtabs(root,'misc'); wireModal(root);
   spcxMiscWire(root, onSpcxPrice);
   var d=activeDD(root); requestAnimationFrame(function(){ buildDD(root, d); });
 }

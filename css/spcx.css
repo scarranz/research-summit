@@ -133,6 +133,9 @@
 @media (max-width:1180px){.spx .srow{grid-template-columns:repeat(2,1fr)}.spx .r4{grid-template-columns:1fr 1fr}.spx .r32,.spx .r2e,.spx .r3,.spx .cols3{grid-template-columns:1fr}.spx .rk,.spx .calc{grid-template-columns:1fr}}
 @media (max-width:760px){.spx .srow,.spx .res{grid-template-columns:1fr 1fr}.spx .r4,.spx .cols2{grid-template-columns:1fr}.spx .st{grid-template-columns:1fr}.spx .gl{grid-template-columns:1fr}.spx .chain{flex-direction:column}.spx .arr{justify-content:center;transform:rotate(90deg)}}
 
+/* A dashboard view placed under an existing engine pane (Top Line ▸ Customers, Bottom Line ▸ Segments) */
+.spx-after{margin-top:44px;padding-top:28px;border-top:1px solid var(--bdr)}
+
 /* >>> generated: dashboard view styles (gen_spcx_misc.py) */
 /* fin */
 #spx-fin table.isx{font-size:11.5px;table-layout:fixed}#spx-fin table.isx td,#spx-fin table.isx th{padding:5px 8px}#spx-fin table.isx th:first-child{width:230px}#spx-fin table.isx td:first-child{white-space:normal}

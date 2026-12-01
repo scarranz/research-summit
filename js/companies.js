@@ -58,12 +58,17 @@ function logoFallback(img){
   w.textContent = w.getAttribute('data-mono');
 }
 
+// Tickers whose Parqet logo is someone else's (the symbol was reused): draw this file instead.
+// SPCX belonged to a SPAC ETF before SpaceX listed under it, and Parqet still serves the ETF's logo.
+var LOGO_OVERRIDES = { SPCX: '/img/logos/spacex.png' };
+
 function coLogo(c,cls){
   var ticker = c.ticker || '';
   var domain = c.logo_domain || '';
   var mono = c.mono || ticker.slice(0,2).toUpperCase();
+  var src = LOGO_OVERRIDES[ticker.toUpperCase()] || ('https://assets.parqet.com/logos/symbol/'+ticker);
   return '<div class="cologo'+(cls?' '+cls:'')+'" data-mono="'+mono+'">'+
-    (ticker ? '<img src="https://assets.parqet.com/logos/symbol/'+ticker+'" alt="" data-step="0" data-domain="'+domain+'" onerror="logoFallback(this)">' : mono) +'</div>';
+    (ticker ? '<img src="'+src+'" alt="" data-step="0" data-domain="'+domain+'" onerror="logoFallback(this)">' : mono) +'</div>';
 }
 
 var _currentPillar = 'qb';
@@ -1221,22 +1226,30 @@ function selectCompanyResult(item) {
   // Guess domain immediately from company name
   var guessedDomain = (item.name || '').replace(/,?\s*(Inc\.?|Corp\.?|Corporation|Ltd\.?|Limited|plc|PLC|Co\.?|Company|Group|Holdings?|Technologies|Platforms?)$/gi, '').trim().toLowerCase().replace(/[^a-z0-9]/g, '') + '.com';
 
+  var manual = !!item.manual;
   _pendingLookup = {
     ticker: item.ticker,
-    name: item.name || item.ticker,
+    name: manual ? '' : (item.name || item.ticker),
     sector: item.sector || '',
     industry: item.industry || '',
-    logo_domain: guessedDomain,
+    logo_domain: manual ? null : guessedDomain,
+    manual: manual,
   };
 
-  searchInput.value = item.ticker + ' — ' + item.name;
+  searchInput.value = manual ? item.ticker : item.ticker + ' — ' + item.name;
   resultsBox.classList.remove('open');
+  ['addCo-name', 'addCo-sector', 'addCo-industry'].forEach(function(id) {
+    document.getElementById(id).readOnly = !manual;
+  });
   document.getElementById('addCo-name').value = _pendingLookup.name;
   document.getElementById('addCo-sector').value = _pendingLookup.sector;
   document.getElementById('addCo-industry').value = _pendingLookup.industry;
+  document.getElementById('addCo-website').value = '';
+  document.getElementById('addCo-website-field').style.display = manual ? '' : 'none';
   autofillSection.style.display = '';
   saveBtn.disabled = false;
-  showModalMsg('', '');
+  showModalMsg(manual ? 'Type the company name (sector and industry are optional), then click Add Company.' : '', '');
+  if (manual) document.getElementById('addCo-name').focus();
 
   // Fetch proper domain via lookup-ticker (has domain overrides for MSFT, META, etc.)
   _pendingLookupPromise = lookupTicker(item.ticker).then(function(result) {
@@ -1289,8 +1302,26 @@ function handleCompanySearch() {
   searchCompany(q).then(function(result) {
     if (version !== _searchVersion) return; // stale response
     if (!result.success || !result.data || !result.data.length) {
-      resultsBox.innerHTML = '<div class="co-search-loading">No results found</div>';
-      resultsBox.classList.add('open');
+      // 3) Nothing in the S&P 500 list or Fiscal.ai (e.g. a recent IPO such as SPCX): if the text looks like a
+      //    ticker, look it up directly (lookup-ticker → Yahoo) and offer it, so the user can still add it.
+      var tk = searchInput.value.trim().toUpperCase();
+      if (!/^[A-Z][A-Z0-9.\-]{0,6}$/.test(tk)) {
+        resultsBox.innerHTML = '<div class="co-search-loading">No results found</div>';
+        resultsBox.classList.add('open');
+        return;
+      }
+      resultsBox.innerHTML = '<div class="co-search-loading">Looking up ' + esc(tk) + ' by ticker…</div>';
+      lookupTicker(tk).then(function(lk) {
+        if (version !== _searchVersion) return;
+        var d = lk && lk.success && lk.data ? lk.data : null;
+        if (!d || !d.name || d.name === tk) {
+          // The lookup could not name it (unknown ticker, or Yahoo refused the request): still let the user add the
+          // ticker and type the name, sector and industry by hand.
+          renderSearchResults(resultsBox, [{ ticker: tk, name: 'Not found automatically: add ' + tk + ' and type its name', sector: '', industry: '', manual: true }]);
+          return;
+        }
+        renderSearchResults(resultsBox, [{ ticker: tk, name: d.name, sector: d.sector || '', industry: d.industry || '' }]);
+      });
       return;
     }
     var apiItems = result.data.map(function(c) {
@@ -1332,7 +1363,10 @@ function closeAddModal() {
   document.getElementById('addCo-results').innerHTML = '';
   document.getElementById('addCo-autofill').style.display = 'none';
   document.getElementById('addCoSave').disabled = true;
-  document.getElementById('addCo-name').readOnly = true;
+  ['addCo-name', 'addCo-sector', 'addCo-industry'].forEach(function(id) {
+    document.getElementById(id).readOnly = true;
+  });
+  document.getElementById('addCo-website-field').style.display = 'none';
   _pendingLookup = null;
   var msg = document.getElementById('addCo-msg');
   msg.textContent = '';
@@ -1369,11 +1403,19 @@ async function handleAddCompany(e) {
   var mono = ticker.slice(0, 2).toUpperCase();
   var lookup = _pendingLookup || {};
 
+  // In manual mode the user typed sector and industry; otherwise they come from the lookup.
+  var sector = lookup.manual ? document.getElementById('addCo-sector').value.trim() : lookup.sector;
+  var industry = lookup.manual ? document.getElementById('addCo-industry').value.trim() : lookup.industry;
+  // Manual mode: the typed website ("https://www.spacex.com/…" → "spacex.com") is the logo fallback domain.
+  var website = lookup.manual ? document.getElementById('addCo-website').value.trim().toLowerCase()
+    .replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[\/?#].*$/, '') : '';
+  if (website) lookup.logo_domain = website;
+
   var row = {
     ticker: ticker,
     name: name,
-    sector: lookup.sector || null,
-    group_name: lookup.industry || null,
+    sector: sector || null,
+    group_name: industry || null,
     logo_domain: lookup.logo_domain || null,
     mono: mono,
     status: 'active',

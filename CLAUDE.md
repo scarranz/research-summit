@@ -362,13 +362,13 @@ Every company has **Overview**, **Pillars** and **Resources**, plus **Deep Dive*
 - Overview is custom-designed per company with Claude's help
 - Claude handles all the technical work — the user just describes what they want to see
 
-## SpaceX deep dive (sidebar ▸ SpaceX, below Derivatives) — read research/spacex/README.md first
+## SpaceX (Companies ▸ SpaceX) — read research/spacex/README.md first
 
-A standalone dashboard (`spacex-deep-dive/`, its own sidebar and 16 pages, plain scripts — not ES modules) embedded full width in a
-same-origin iframe from `index.html` (`#tp-spx`, page `spacex`, tab `spx`, lazy `src` in its page loader), the way Industries embeds its pages; `netlify.toml` lets
-`/spacex-deep-dive/*` be framed by our origin. Owner SAB. Numbers are frozen (Bloomberg consensus Nov 25 2026, filings,
-call transcripts); public sources live in `research/spacex/sources/`. SAB's notes, sell-side reports and Bloomberg exports
-are NOT committed (public repo) — they stay in SAB's Drive. Not the Companies ▸ SpaceX profile (`feat/spcx-profile`).
+The SpaceX deep dive lives in the company profile (`js/overviews/spcx.js`; build log `docs/profiles/SPCX.md`). The sidebar
+tab and `spacex-deep-dive/` were removed on Dec 1 2026. Its pages are in Deep Dive ▸ Miscellaneous, Top Line ▸ Customers,
+Bottom Line ▸ Segments and Management ▸ Leadership & Ownership, all from `js/overviews/spcx-misc.js`, which is **generated** by
+`scripts/spcx/gen_spcx_misc.py` from SAB's standalone dashboard in Drive (do not hand-edit it). Owner SAB. SAB's notes,
+sell-side reports and Bloomberg exports are NOT committed (public repo) — they stay in SAB's Drive.
 
 ## NDX 100 Return Attribution — read docs/NDX_ATTRIBUTION.md first
 

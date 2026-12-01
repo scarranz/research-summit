@@ -32,6 +32,7 @@
   }
   .ntb.active { border-left: none; }
   .side-foot { display: none; }
+  .lw .collapse { display: none; }
   .lw {
     border-bottom: none;
     padding-bottom: 8px;

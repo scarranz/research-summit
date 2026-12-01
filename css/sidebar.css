@@ -17,6 +17,7 @@
   padding: 18px 12px;
   overflow-y: auto;
   border-right: 1px solid var(--bdr);
+  transition: width .18s ease, padding .18s ease;
 }
 
 .lw {
@@ -31,7 +32,14 @@
   color: var(--mu);
   display: flex;
   cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 4px;
+  border-radius: 6px;
+  font: inherit;
 }
+
+.lw .collapse:hover { color: var(--text); background: var(--surface); }
 
 .logomark {
   width: 26px;
@@ -163,4 +171,20 @@
   margin-left: auto;
   color: var(--mu);
   display: flex;
+}
+
+/* ─── Collapsed sidebar: a 64px icon rail (toggle = .lw .collapse, state in localStorage — js/nav.js) ─── */
+@media (min-width: 769px) {
+  .shell.side-collapsed .side { width: 64px; padding: 18px 10px; overflow-x: hidden; }
+  .shell.side-collapsed .lw { flex-direction: column; gap: 12px; padding: 4px 0 16px; }
+  .shell.side-collapsed .lw .collapse { margin-left: 0; }
+  .shell.side-collapsed .lnm { display: none; }
+  /* group labels become a thin divider */
+  .shell.side-collapsed .snav-lbl { font-size: 0; height: 1px; padding: 0; margin: 10px 8px; background: var(--bdr); }
+  /* buttons keep only their icon; the label shows as a tooltip (title, set by nav.js) */
+  .shell.side-collapsed .ntb { font-size: 0; gap: 0; justify-content: center; padding: 10px 0; }
+  .shell.side-collapsed .ntb svg ~ svg { display: none; }
+  .shell.side-collapsed .userbox { justify-content: center; padding: 9px 0; }
+  .shell.side-collapsed .userbox > div:not(.userav),
+  .shell.side-collapsed .userbox .chev { display: none; }
 }

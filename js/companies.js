@@ -1221,22 +1221,28 @@ function selectCompanyResult(item) {
   // Guess domain immediately from company name
   var guessedDomain = (item.name || '').replace(/,?\s*(Inc\.?|Corp\.?|Corporation|Ltd\.?|Limited|plc|PLC|Co\.?|Company|Group|Holdings?|Technologies|Platforms?)$/gi, '').trim().toLowerCase().replace(/[^a-z0-9]/g, '') + '.com';
 
+  var manual = !!item.manual;
   _pendingLookup = {
     ticker: item.ticker,
-    name: item.name || item.ticker,
+    name: manual ? '' : (item.name || item.ticker),
     sector: item.sector || '',
     industry: item.industry || '',
-    logo_domain: guessedDomain,
+    logo_domain: manual ? null : guessedDomain,
+    manual: manual,
   };
 
-  searchInput.value = item.ticker + ' — ' + item.name;
+  searchInput.value = manual ? item.ticker : item.ticker + ' — ' + item.name;
   resultsBox.classList.remove('open');
+  ['addCo-name', 'addCo-sector', 'addCo-industry'].forEach(function(id) {
+    document.getElementById(id).readOnly = !manual;
+  });
   document.getElementById('addCo-name').value = _pendingLookup.name;
   document.getElementById('addCo-sector').value = _pendingLookup.sector;
   document.getElementById('addCo-industry').value = _pendingLookup.industry;
   autofillSection.style.display = '';
   saveBtn.disabled = false;
-  showModalMsg('', '');
+  showModalMsg(manual ? 'Type the company name (sector and industry are optional), then click Add Company.' : '', '');
+  if (manual) document.getElementById('addCo-name').focus();
 
   // Fetch proper domain via lookup-ticker (has domain overrides for MSFT, META, etc.)
   _pendingLookupPromise = lookupTicker(item.ticker).then(function(result) {
@@ -1302,8 +1308,9 @@ function handleCompanySearch() {
         if (version !== _searchVersion) return;
         var d = lk && lk.success && lk.data ? lk.data : null;
         if (!d || !d.name || d.name === tk) {
-          resultsBox.innerHTML = '<div class="co-search-loading">No results found for ' + esc(tk) + '</div>';
-          resultsBox.classList.add('open');
+          // The lookup could not name it (unknown ticker, or Yahoo refused the request): still let the user add the
+          // ticker and type the name, sector and industry by hand.
+          renderSearchResults(resultsBox, [{ ticker: tk, name: 'Not found automatically: add ' + tk + ' and type its name', sector: '', industry: '', manual: true }]);
           return;
         }
         renderSearchResults(resultsBox, [{ ticker: tk, name: d.name, sector: d.sector || '', industry: d.industry || '' }]);
@@ -1349,7 +1356,9 @@ function closeAddModal() {
   document.getElementById('addCo-results').innerHTML = '';
   document.getElementById('addCo-autofill').style.display = 'none';
   document.getElementById('addCoSave').disabled = true;
-  document.getElementById('addCo-name').readOnly = true;
+  ['addCo-name', 'addCo-sector', 'addCo-industry'].forEach(function(id) {
+    document.getElementById(id).readOnly = true;
+  });
   _pendingLookup = null;
   var msg = document.getElementById('addCo-msg');
   msg.textContent = '';
@@ -1386,11 +1395,15 @@ async function handleAddCompany(e) {
   var mono = ticker.slice(0, 2).toUpperCase();
   var lookup = _pendingLookup || {};
 
+  // In manual mode the user typed sector and industry; otherwise they come from the lookup.
+  var sector = lookup.manual ? document.getElementById('addCo-sector').value.trim() : lookup.sector;
+  var industry = lookup.manual ? document.getElementById('addCo-industry').value.trim() : lookup.industry;
+
   var row = {
     ticker: ticker,
     name: name,
-    sector: lookup.sector || null,
-    group_name: lookup.industry || null,
+    sector: sector || null,
+    group_name: industry || null,
     logo_domain: lookup.logo_domain || null,
     mono: mono,
     status: 'active',

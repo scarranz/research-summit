@@ -72,7 +72,9 @@ serve(async (req) => {
     const symbol = ticker.toUpperCase();
 
     // Try Yahoo Finance quote endpoint for company info
-    const url = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(symbol)}&fields=shortName,longName,exchange,sector,industry`;
+    // Yahoo's v7 /finance/quote now answers 401 without a session crumb (checked Dec 1 2026); the public search
+    // endpoint needs no key and returns longname, sector and industry for each match.
+    const url = `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(symbol)}&quotesCount=5&newsCount=0`;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
     const resp = await fetch(url, {
@@ -86,7 +88,8 @@ serve(async (req) => {
     }
 
     const json = await resp.json();
-    const quote = json?.quoteResponse?.result?.[0];
+    // The search endpoint returns several matches; keep only the exact symbol.
+    const quote = (json?.quotes || []).find((q: { symbol?: string }) => (q.symbol || "").toUpperCase() === symbol);
 
     if (!quote) {
       return new Response(JSON.stringify({ error: "Ticker not found" }), {
@@ -95,7 +98,7 @@ serve(async (req) => {
       });
     }
 
-    const name = quote.longName || quote.shortName || symbol;
+    const name = quote.longname || quote.shortname || symbol;
     const result = {
       ticker: symbol,
       name: name,

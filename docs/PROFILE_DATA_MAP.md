@@ -147,15 +147,21 @@ Columnas:
 | Notas del analista | EV-NOTES | GoodNotes (PDF) del analista | Son su lectura | Semilla desde el transcript | Supabase `company_theme_record` y la semilla `themes-data/<t>.js` | cada print |
 | Presentación de resultados (deck) | EV-POST, TL-SEG | IR, por `company_ir_events` de Fiscal (trae el link) | — | — | se cita | cada print |
 
-### 2.9 Gobierno, ejecutivos y dueños
+### 2.9 Gobierno, ejecutivos y dueños — ✅ revisado con SAB, 3 dic 2026
+
+**Reglas (SAB, 3 dic 2026):**
+- **Ejecutivos:** los "Executive Officers" que lista el 10-K, más los líderes de segmento que agregue el analista.
+- **Participación de insiders:** la de Fiscal (`company_insider_holders`, al día con cada Form 4), refrescada en cada print, citada al Form 4 y con el % del último proxy como referencia.
+- **Compras y ventas de insiders:** la llave de Fiscal **del portal** sigue en el plan gratuito. Prueba del 3 dic 2026 con Sync: trae AMZN, GOOGL y META, pero LYFT, SOFI, SN, SPOT y TPL salen "unavailable"; TSM y SPOT además son emisores extranjeros (20-F) y no presentan Form 4. Mientras San no suba esa llave, **en cada print se congelan los últimos 12 meses de transacciones del MCP** (LYFT 165, SOFI 249, SN 49) en el módulo de la empresa; las que el portal sí trae en vivo, siguen en vivo.
+- **Tenedores institucionales:** **Fiscal 13F por defecto**; **BBG HDS** si la empresa está en el archivo de BBG (misma regla que el consenso). Con Fiscal se revisa la fecha de cada tenedor: si uno se quedó atrás (Pershing en 1Q26), la tabla lo dice.
 
 | Dato | Unidades | Fuente | Por qué | Si no hay | Archivo | Se actualiza |
 |---|---|---|---|---|---|---|
-| Ejecutivos (nombre, cargo, desde cuándo, bio) | MG-TEAM, MG-TRACK | Página oficial de liderazgo, más el 10-K ("Executive officers") | Es lo oficial y está al día | Fiscal `company_insider_holders` (cargo y acciones) | módulo (`execs`), `img/leadership/` | cuando hay cambios (8-K Item 5.02) y en cada proxy |
+| Ejecutivos (nombre, cargo, desde cuándo, bio) | MG-TEAM, MG-TRACK | Los **Executive Officers del 10-K** + los que agregue el analista; bio y foto de la página oficial | La empresa define la lista | Fiscal `company_insider_holders` (cargo y acciones) | módulo (`execs`), `img/leadership/` | cuando hay cambios (8-K Item 5.02) y en cada 10-K |
 | Consejo, comités, estructura de voto | MG-TEAM, MG-GOV | **Proxy DEF 14A** (EDGAR; Fiscal no lo trae) | Es el único documento que lo tiene completo | — | módulo (`board`, `gov`) | cada proxy (anual, abril–mayo) |
-| Participación de insiders | MG-OWN | Proxy (beneficial ownership); Fiscal `company_insider_holders` para el detalle | El proxy es el oficial; Fiscal está al día | — | módulo | cada proxy |
-| Compras y ventas de insiders | MG-OWN | Portal en vivo (`sync-management`, la llave de Fiscal del portal) | Ya funciona; el plan gratuito cubre 5 empresas | El espacio dice "not available on the current Fiscal.ai plan" | Supabase | en vivo (caché de 24 h) |
-| Tenedores institucionales | MG-OWN ("Top holders") | **Bloomberg HDS** | Completo y con fecha | Fiscal 13F, solo de respaldo (tiene huecos: Pershing se quedó en 1Q26) | módulo | cada trimestre (45 días después de que cierra el trimestre) |
+| Participación de insiders | MG-OWN | **Fiscal** `company_insider_holders` (al día con cada Form 4), con el % del último proxy como referencia | Está al día; el proxy tiene hasta 12 meses de atraso | proxy | módulo | cada print |
+| Compras y ventas de insiders | MG-OWN | Portal en vivo (`sync-management`) si la llave del portal la cubre; si no, **congeladas del MCP** (últimos 12 meses) | La llave del portal sigue en plan gratuito (prueba 3 dic 2026) | Emisor extranjero (20-F): no hay Form 4, se dice en el pie | Supabase (en vivo) o módulo (congelado) | en vivo, o cada print |
+| Tenedores institucionales | MG-OWN ("Top holders") | **Fiscal 13F** por defecto; **BBG HDS** si la empresa está en el archivo de BBG | Igual que el consenso: Fiscal cubre todo, BBG da el detalle | — | módulo | cada trimestre (45 días después del cierre) |
 | SBC, recompras, dividendos | MG-GOV, BL-GEN | **Fiscal** as-reported (flujo de efectivo); SBC por función, de la nota | Igual que los reales | — | módulo, `<t>-bl-data.js` | cada print |
 
 ### 2.10 Cadena de suministro y clientes
@@ -222,4 +228,5 @@ Para la empresa nueva se recorre §2 y, de cada grupo, se anota qué fuente hay 
 | 5 | ¿Se paga Fiscal después del trial? Este mapa la usa como fuente principal de lo reportado. Sin ella, todo eso vuelve a salir del filing a mano o de EDGAR XBRL | Abierta. Preguntas para SCBG: cuándo termina el trial, si cubre el plan API del portal, si el plan pagado conserva la historia de Zacks |
 | 8 | **Licencia de Fiscal.** Los términos públicos ("Terminal Terms", 20 nov 2026) dan uso "solely for legitimate business purposes" y prohíben distribuir. Los archivos congelados quedan técnicamente accesibles: el repo de GitHub es público y Netlify sirve los `.js` sin login | ✅ **Se acepta como con Bloomberg** (SAB, 3 dic 2026): el portal es de uso interno y de negocio, nadie distribuye los datos. Zacks se congela igual que el consenso de BBG. La excepción son los **transcripts completos de Fiscal**: van a Drive (§2.8) |
 | 6 | `get-market-history` sin desplegar (Historic Multiple, Submit History) | San |
+| 9 | La llave de Fiscal del portal (`FISCAL_AI_API_KEY`) sigue en plan gratuito: insiders en vivo solo para unas ~25 empresas grandes | Preguntar a SCBG si la membresía pagada incluye el plan API; si sí, San cambia la llave en los secretos de Supabase |
 | 7 | Script que congele de Fiscal a `results-data` y `segments-data` (hoy los cotejos son a mano en el sandbox) | Después de este mapa, al rehacer `/build-profile` |

@@ -63,16 +63,16 @@ Columnas:
 | Descripción, cuadrante, productos, timeline | OV-2, OV-3, OV-5, OV-7 | 10-K Item 1, IR, comunicados | Texto parafraseado del primario | prospecto (empresa recién listada) | módulo | cada 10-K o cuando haya un hito |
 | Market cap, EV, precio | OV-1, OV-6, VA-* | **Massive en vivo** (`liveQuote`) | Regla 10: lo de mercado nunca se siembra | La celda dice "live quote unavailable" | — | en vivo |
 
-### 2.2 Reales (estados financieros)
+### 2.2 Reales (estados financieros) — ✅ revisado con SAB, 3 dic 2026
 
 | Dato | Unidades | Fuente | Por qué | Si no hay | Archivo | Se actualiza |
 |---|---|---|---|---|---|---|
-| Revenue, utilidad bruta, operativa, neta, EPS, acciones diluidas (trimestral y anual) | EV-RES-DATA, EV-POST, BL-GEN, VA-HIST | **Fiscal** as-reported (`company_financials_as_reported`); estandarizado para EPS y acciones | Mismo número que el 10-Q, con link a la página. GOOGL: 300 de 300 en Results | 8-K Ex. 99.1 a mano | `results-data/<t>.js` (`act`) | cada print |
-| Líneas de gasto (costo de ventas, R&D, S&M, G&A…) desde ~2019 | BL-GEN (Expense lines) | **Fiscal** as-reported | GOOGL: 160 de 161; la diferencia es G&A 2019 con la multa de la Comisión Europea, que el perfil suma | 10-K a mano | módulo `<t>-bl-data.js` (`A_OPEX`, `A_OPEXQ`) | cada print |
-| CFO, capex, FCF, D&A, SBC | EV-RES-DATA, BL-GEN, VA-HIST | **Fiscal** as-reported del flujo de efectivo, **cuadrado contra el 10-Q** | Rápido, pero es donde Fiscal falla: los trimestres pueden venir con el acumulado del año | 10-Q a mano | `results-data`, `<t>-bl-data.js`, `<t>-histmult-data.js` | cada print |
-| Caja e inversiones; deuda | VA-HIST, deuda neta | Caja: **Fiscal**. Deuda: **nota de deuda del 10-Q** (PDF vía Fiscal) | La caja coincide 30 de 30 en GOOGL. La deuda de Fiscal no trae bien la porción circulante (13 de 30) | XBRL de EDGAR | `<t>-histmult-data.js` | cada print |
+| Revenue, utilidad bruta, operativa, neta, EPS, acciones diluidas (trimestral y anual) | EV-RES-DATA, EV-POST, BL-GEN, VA-HIST | **Fiscal** as-reported (`company_financials_as_reported`); estandarizado para EPS y acciones. **Acciones = las diluidas del trimestre, como las reporta la empresa** (no utilidad ÷ EPS, ni la anual en el 4Q) | Mismo número que el 10-Q, con link a la página. GOOGL: 300 de 300 en Results | 8-K Ex. 99.1 a mano | `results-data/<t>.js` (`act`) | cada print |
+| Líneas de gasto (costo de ventas, R&D, S&M, G&A…) desde ~2019 | BL-GEN (Expense lines) | **Fiscal** as-reported. **Cargos extraordinarios en línea propia (multas, deterioros, reestructuras) se suman a la línea de gasto donde caen, con una nota** que diga el cargo y el monto | GOOGL: 160 de 161; la diferencia es G&A 2019 con la multa de la Comisión Europea, que el perfil suma | 10-K a mano | módulo `<t>-bl-data.js` (`A_OPEX`, `A_OPEXQ`) | cada print |
+| CFO, capex, FCF, D&A, SBC | EV-RES-DATA, BL-GEN, VA-HIST | **Fiscal** as-reported del flujo de efectivo, **cuadrado contra el 10-Q**. Control automático: la suma de los 4 trimestres = el anual, cada año. **D&A para el EBITDA = la línea de D&A del flujo, sin deterioros**; EBITDA ajustado = utilidad operativa + D&A + SBC | Rápido, pero es donde Fiscal falla: los trimestres pueden venir con el acumulado del año | 10-Q a mano | `results-data`, `<t>-bl-data.js`, `<t>-histmult-data.js` | cada print |
+| Caja e inversiones; deuda | VA-HIST, deuda neta | Caja: **Fiscal**. Deuda: **nota de deuda del 10-Q** (PDF vía Fiscal). **Deuda = solo la financiera** (bonos, papel comercial, porción circulante); sin arrendamientos | La caja coincide 30 de 30 en GOOGL. La deuda de Fiscal no trae bien la porción circulante (13 de 30) | XBRL de EDGAR | `<t>-histmult-data.js` | cada print |
 | Métricas ajustadas (Adj. EBITDA, Adj. EPS, FCF ajustado) | EV-RES-DATA, EV-POST | **Fiscal** `company_adjusted_metrics` | UBER 1Q–3Q26 exactas, con link al release | press release a mano. Algunas empresas no tienen (OSCR) | `results-data` | cada print |
-| Cifras reexpresadas | todas | Se toma la **última versión** del filing y se anota en la `note` | Fiscal ya da la reexpresada; el perfil a veces conserva la original (GOOGL 2021) | — | — | cuando la empresa reexpresa |
+| Cifras reexpresadas | todas | **Siempre la última reexpresada**, con una nota que diga qué cambió y desde qué filing | Fiscal ya da la reexpresada; el perfil a veces conserva la original (GOOGL 2021) | — | — | cuando la empresa reexpresa |
 
 ### 2.3 Segmentos y KPIs
 

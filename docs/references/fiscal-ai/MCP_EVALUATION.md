@@ -150,7 +150,55 @@ Zacks sí se puede armar:
 - La gráfica se armó fuera del repo, como archivo local (`amzn_fwd_pe_zacks.html`), porque los datos de Zacks tienen
   licencia y el repo es público. Si se lleva al portal, se congela en un archivo de datos con el crédito a Zacks.
 
-## Inventario F0 de una empresa nueva con Fiscal: OSCR (3 dic 2026)
+## Inventario F0 con Fiscal sobre el perfil más desarrollado: AMZN (3 dic 2026)
+
+Hice como si AMZN fuera nueva: el inventario F0 con Fiscal, y después saqué de Fiscal **cada número reportado que el
+perfil tiene congelado** para ver cuántos habría traído listos. Los 686 números vienen de cinco archivos:
+- `results-data/amzn.js` (actuals de Results);
+- `amzn-bl-data.js` (líneas de gasto, SBC por línea, D&A y capex por segmento);
+- `amzn-histmult-data.js` (denominadores de Historic Multiple 1Q19–3Q26).
+
+Se cotejaron con una tolerancia de redondeo ($1M o 0.05%; EPS ±0.006).
+
+**Inventario F0 con Fiscal** (lo mismo que dice `docs/profiles/AMZN.md` §1, sacado en 3 llamadas):
+- 10-K FY2025 y 527 filings desde 2005;
+- diciembre · USD;
+- 20 series de segmentos y KPIs desde 4Q19 (RPO, m², capex por segmento);
+- 13 métricas ajustadas;
+- transcripts, audio, presentación y press release de 1T–3T26;
+- 19 insiders y 6,290 institucionales;
+- peers con su segmento;
+- Zacks.
+
+Summit, consenso BBG, SPLC y fotos siguen fuera de Fiscal.
+
+**Cotejo, por archivo:**
+
+| Bloque del perfil | Números | Coinciden | Diferencia de definición | Fiscal no lo trae |
+|---|---|---|---|---|
+| Results: revenue total, AWS, NA, Internacional (trimestral 1Q23–3Q26 y anual 2020–25) | 84 | **84** | — | — |
+| Results: 6 líneas de producto, utilidad bruta, operativa, EPS, capex, utilidad por segmento | 195 | **195** | — | — |
+| Bottom Line: costo de ventas, fulfillment, tecnología, marketing, G&A, otros, utilidad operativa (1Q23–3Q26) | 105 | **105** | — | — |
+| Bottom Line: capex por segmento (2023–25) | 12 | **12** | — | — |
+| Historic Multiple: utilidad operativa, EBITDA ajustado (op. + D&A + SBC), caja + inversiones | 93 | **93** | — | — |
+| Historic Multiple: acciones diluidas y EPS sin partidas no operativas | 62 | 55 | 7: en 4Q el perfil usó la cifra anual del 10-K; Fiscal da la del trimestre | — |
+| Historic Multiple: deuda y deuda neta | 62 | 0 | 62: Fiscal da solo la deuda de largo plazo; el perfil suma la porción circulante (nota de deuda del 10-Q) | — |
+| Bottom Line: D&A por segmento (1Q24–3Q26) | 33 | — | — | 33 (nota de segmentos) |
+| Bottom Line: SBC por línea de gasto (2018–25) | 40 | — | — | 40 (nota de capital) |
+| **Total** | **686** | **544 (79%)** | **69 (10%)** | **73 (11%)** |
+
+**Lectura:**
+- Todo lo que está en los estados financieros, segmentos y KPIs **sale exacto**: los 3 scripts que generaron estos
+  archivos desde EDGAR XBRL (`build_amzn_bl_data.py`, `build_amzn_hm.py`, `emit_hm.py`) se reemplazan por llamadas a
+  Fiscal. Incluido el caso raro: el "otros gastos operativos" de 3Q25 (2,875, la multa de la FTC) cuadra.
+- Las diferencias son **de definición, no errores**:
+  - **Deuda:** hay que sumar la porción circulante, que Fiscal no separa porque Amazon la mete en "accrued expenses".
+  - **Acciones del 4Q:** Fiscal da la cifra del trimestre, que es más correcta que la anual que usó el perfil.
+- Lo que Fiscal **no** tiene es lo que vive en las **notas** del 10-K (D&A por segmento, SBC por línea). Eso sigue
+  saliendo de XBRL o del filing.
+- Lo que no son números reportados no cambia de fuente: Summit, el consenso BBG, SPLC, los textos y las citas.
+
+## Inventario F0 de una empresa sin Bloomberg ni Summit: OSCR (3 dic 2026)
 
 Ejercicio de prueba con Oscar Health. **No es un perfil**: SAB decidió el 9 nov 2026 que OSCR no entra al portal
 (`research/oscr/` en la rama `chore/oscr-research`). Sirve porque ya tenemos sus números sacados a mano de los filings

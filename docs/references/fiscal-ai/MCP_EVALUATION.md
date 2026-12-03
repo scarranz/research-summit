@@ -150,6 +150,57 @@ Zacks sí se puede armar:
 - La gráfica se armó fuera del repo, como archivo local (`amzn_fwd_pe_zacks.html`), porque los datos de Zacks tienen
   licencia y el repo es público. Si se lleva al portal, se congela en un archivo de datos con el crédito a Zacks.
 
+## Inventario F0 de una empresa nueva con Fiscal: OSCR (3 dic 2026)
+
+Ejercicio de prueba con Oscar Health. **No es un perfil**: SAB decidió el 9 nov 2026 que OSCR no entra al portal
+(`research/oscr/` en la rama `chore/oscr-research`). Sirve porque ya tenemos sus números sacados a mano de los filings
+para cotejar, y porque es una aseguradora, el formato menos parecido a nuestros perfiles.
+
+Se hizo con **4 llamadas a Fiscal y 2 revisiones locales** (BBG, Summit, `docs/calls`, fotos, SPLC), en pocos minutos.
+
+| # F0 | Pregunta | Resultado | De dónde |
+|---|---|---|---|
+| 2 | Filing anual | 10-K FY2025, acc. 0001568651-26-000011 (13 feb 2026); 5 10-K, 18 10-Q, 103 8-K desde nov 2020 (S-1 de la IPO incluido) | Fiscal `company_filings` |
+| 3 | Summit DCF | ✘ (no está entre los 12 modelos) | MCP de Summit |
+| 4 | Consenso BBG | ✘ (no está en `BBG_CONSENSUS.txt`) | archivo |
+| 4b | Consenso alterno | ✔ Zacks, trimestres y años 2026–2030 | Fiscal `company_analyst_estimates` |
+| 6 | SPLC | ✘ | repo / Drive |
+| 7 | Transcripts | ✔ 1T26, 2T26, 3T26 con audio, press release y 10-Q (3T26 también con presentación); lo anterior, PDF de IR | Fiscal `company_ir_events` |
+| 7b | Qué trae Fiscal | 4 datasets; **19 KPIs desde 1T20**: primas (directas, cedidas, netas), ingreso por inversiones, miembros por producto, MLR, combined ratio | Fiscal `company_segments_and_kpis` |
+| 8 | Tabla de insiders en vivo en el portal | ✘ (OSCR no está en el plan gratuito del portal) | — |
+| 10 | Fotos | ✘ | `img/leadership/` |
+| 11 | Año fiscal / moneda | diciembre · USD; plantilla "Standard" (costo médico = Cost of Sales) | Fiscal `company_profile` |
+| — | Ownership | 20 insiders (Thrive 10.58%, Kushner 8.56%, Bertolini 3.44%); 435 institucionales al 3T26 (BlackRock 7.18%) | Fiscal |
+| — | Peers | ALHC, MOH (competidores directos), CNC, HUM, ELV | Fiscal `company_peers` |
+| — | Guía | revenue FY2026 $19.0–19.3B | Fiscal (`source: "guidance"`) |
+
+**Cotejo contra los números que sacamos a mano** (`research/oscr/README.md`):
+
+| Dato | A mano (filings) | Fiscal | |
+|---|---|---|---|
+| Revenue FY2024 | 9,177,564 | 9,177,564 | ✔ |
+| Revenue FY2025 | 11,701,427 | 11,701,427 | ✔ |
+| Revenue 9M26 | 14,666,712 | 4,647,194 + 4,880,220 + 5,139,298 = 14,666,712 | ✔ |
+| Miembros dic 2025 / sep 2026 | 2,042,449 / 2,691,885 | 2,042,449 / 2,691,885 | ✔ |
+| Guía de revenue FY2026 | $19.0–19.3B | $19.0–19.3B | ✔ |
+| Guía de MLR, SG&A y utilidad operativa | 80.5–81.5% · 15.1–15.6% · $850–950M | **no está** | ✘ |
+
+**Huecos de Fiscal en OSCR:**
+- Las métricas ajustadas vienen **vacías** en trimestral.
+- Los ratios de gasto administrativo salen en **null**.
+- La guía solo trae revenue.
+- No hay nada de Investor Day (los PDFs de Oscar vienen como imágenes y hubo que renderizarlos).
+
+**Escalera de capacidades que resulta:**
+- **Se pueden construir:** Overview, Results (reales de Fiscal, consenso Zacks y guía del press release), Top Line
+  (miembros, primas, MLR), Bottom Line histórico (Fiscal) y forward solo con Zacks, Historic Multiple (precio en vivo
+  más denominadores de Fiscal; forward con la historia de Zacks), Peers, Earnings (3 trimestres de transcripts) y
+  Management (insiders y 13F de Fiscal, proxy).
+- **Quedan ⏭️:** Estimates, Target Multiple, Sensitivity y Submit History, porque no hay modelo Summit (salvo que se
+  haga el DCF); y Supply Chain, porque no hay SPLC.
+- **Antes de Fiscal**, sin BBG ni Summit, el inventario habría dejado **también** Results sin consenso y Bottom Line
+  sin forward, y los reales se capturaban a mano de cada 10-Q.
+
 ## Lectura hasta ahora
 
 Vale la pena para **construir y actualizar perfiles**: reales trimestrales con su fuente, KPIs, transcripts el mismo
@@ -168,4 +219,4 @@ el modelo Summit.
    (`company_estimates`) solo es oficial en celdas `source: "guidance"`; el resto lo ajusta Fiscal.
 4. Poner el P/E forward de Zacks junto a la serie de Bloomberg en la gráfica de Historic Multiple de AMZN o GOOGL, y
    comparar los años que se traslapan.
-5. Opcional: hacer con Fiscal el inventario de datos de una empresa nueva y medir cuánto trabajo ahorra.
+5. ~~Inventario de una empresa nueva con Fiscal~~ — hecho con OSCR, ver la sección de arriba.

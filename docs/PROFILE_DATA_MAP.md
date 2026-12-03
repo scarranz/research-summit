@@ -84,13 +84,15 @@ Columnas:
 | Lo que la empresa no publica (shipping trimestral, días de proveedores, D&A por segmento estimado) | BL-GEN, BL-SEG | **Bloomberg**, export de Bottom Line (`bbg_extract.py`), **siempre marcado "Bloomberg estimate"** para que no se confunda con un dato reportado | Es la única fuente | No se pone; nunca se inventa | `<t>-bbg.js` | con cada export de BBG |
 | Definiciones verbatim (segmento, métrica) | TL-SEG, BL-GEN | **10-K** (nota de segmentos, MD&A), del PDF | Tienen que ser textuales | — | `segments-data` | cada 10-K |
 
-### 2.4 Lo que espera el mercado (consenso) y lo que dice la empresa (guía)
+### 2.4 Lo que espera el mercado (consenso) y lo que dice la empresa (guía) — ✅ revisado con SAB, 3 dic 2026
+
+**Regla del consenso (SAB, 3 dic 2026):** el consenso **por defecto es Zacks vía Fiscal**, para cualquier empresa. Bloomberg entra cuando la empresa está en el archivo de BBG, y está ahí porque necesitamos más detalle: consenso de KPIs, de segmentos o de métricas que Fiscal no trae. Las empresas más avanzadas quedan **híbridas**: reales de Fiscal, y consenso de BBG donde BBG da el detalle. **Una serie usa una sola fuente** (nunca se mezcla Zacks y BBG en la misma línea), y el pie y la leyenda nombran cuál es.
 
 | Dato | Unidades | Fuente | Por qué | Si no hay | Archivo | Se actualiza |
 |---|---|---|---|---|---|---|
-| Consenso por periodo (nivel) | EV-RES-DATA, EV-SET, BL-GEN, OV-6, VA-PEERS | **Bloomberg** `BBG_CONSENSUS.txt` y `Consensus_Portal.xlsm`, vía `estMatrix` | Panel amplio y de más años; el equipo ya lo usa para decidir | **[decide SAB]** Zacks vía Fiscal: casi igual en revenue (0.4 % en UBER); en EPS usa otra base (ajustado contra GAAP) | `results-data` (`cons`, `estMatrix.cons`) | con cada export de BBG, sobre todo antes y después de cada print |
-| Historia del consenso (revisiones, consenso antes de cada print) | EV-SET (Consensus Evolution), EV-RES (vintage), VA-HIST forward | **Bloomberg** (snapshots del archivo) | Un solo panel y una sola base en toda la serie | Zacks `history:true` (5 años, con crédito); no se mezcla con BBG en una misma serie | `results-data` (`estMatrix`) | con cada export de BBG |
-| Guía de la empresa | EV-RES-DATA, EV-SET | **Press release y transcript** | Es el rango oficial | Fiscal `company_estimates`, solo las celdas `source:"guidance"`, como aviso de que hay guía nueva. **Nunca** las `guidance_adjusted` ni las `guidance_calculated` | `results-data` (`guide`) | cada print |
+| Consenso por periodo (nivel) | EV-RES-DATA, EV-SET, BL-GEN, OV-6, VA-PEERS | **Zacks vía Fiscal** (`company_analyst_estimates`) por defecto: revenue, EBITDA, EBIT, utilidad antes de impuestos, EPS, CFPS. **Bloomberg** (`BBG_CONSENSUS.txt` + `Consensus_Portal.xlsm`, vía `estMatrix`) si la empresa está en el archivo; ahí manda BBG en todas las métricas que trae | Zacks cubre cualquier empresa sin trabajo manual; BBG se reserva para el detalle (KPIs, segmentos, métricas específicas) | Sin Zacks ni BBG: Results va sin consenso | `results-data` (`cons`, `estMatrix.cons`), con la fuente en `source` | con cada print (antes y después) |
+| Historia del consenso (revisiones, consenso antes de cada print) | EV-SET (Consensus Evolution), EV-RES (vintage), VA-HIST forward | La misma fuente que el nivel: **Zacks** `history:true` (cada día que cambió, 5 años) o **BBG** (snapshots del archivo) | Una sola fuente y una sola base en toda la serie | — | `results-data` (`estMatrix`) | con cada print |
+| Guía de la empresa | EV-RES-DATA, EV-SET | **Press release y transcript**. **Guía implícita:** si la empresa solo da el año, el trimestre que falta se calcula (anual − lo ya reportado), rotulado "implied by FY guidance", con la cuenta en la `note` | Es el rango oficial | Fiscal `company_estimates`, solo las celdas `source:"guidance"`, como aviso de que hay guía nueva. **Nunca** las `guidance_adjusted` ni las `guidance_calculated` | `results-data` (`guide`) | cada print |
 | "Consenso" de Fiscal (`agentic_consensus`) | — | **No se usa** | Lo arma una IA, no viene de brokers | — | — | — |
 | Ratings y precio objetivo de analistas | Pillars ▸ Valuation | **Massive en vivo** (`sync-ratings`) | Ya funciona en el portal | — (Zacks no se guarda: licencia) | Supabase `analyst_ratings` | en vivo, con caché de 24 h |
 
@@ -120,7 +122,7 @@ Columnas:
 |---|---|---|---|---|---|---|
 | Lista de peers | OV-6, VA-PEERS | **El analista decide**; Fiscal `company_peers` es el punto de partida | La elección es editorial | — | módulo (`A_PEERS`) | cuando el analista quiera |
 | Denominadores trailing (ventas, EBITDA, EPS, crecimiento) | OV-6, VA-PEERS | **Fiscal**, estandarizado LTM | Cubre peers sin BBG ni Summit, en una llamada (MSFT: revenue 346,445, EPS 19.15) | filing del peer | `A_PEERS` (`epsT`, `ebitdaT`, `gt`, con `asOf`) | cada trimestre (cuando reporta el último peer) o en cada print de la empresa **[decide SAB]** |
-| Denominadores forward | OV-6, VA-PEERS | **Bloomberg** si el peer está en el archivo | Panel amplio | **[decide SAB]** Zacks con crédito, o se deja vacío | `A_PEERS` (`epsF`, `ebitdaF`, `gf`) | con cada export de BBG |
+| Denominadores forward | OV-6, VA-PEERS | La regla del consenso (§2.4): **Zacks vía Fiscal** por defecto; **BBG** si el peer está en el archivo | Cubre cualquier peer | vacío si no hay ninguno | `A_PEERS` (`epsF`, `ebitdaF`, `gf`, con la fuente) | con cada print de la empresa |
 
 ### 2.8 Llamadas, notas y texto
 
@@ -167,7 +169,7 @@ Cada evento dispara una lista fija de archivos que hay que tocar. Así el refres
 |---|---|---|---|---|
 | **Print trimestral** (8-K, release, llamada) | 4 veces al año | `act`, guía, KPIs y segmentos en `results-data` y `segments-data`; EV-POST y las citas; el transcript guardado en `docs/calls/`; la semilla de Notes; `<t>-bl-data.js` (gastos); `<t>-histmult-data.js` (acciones, caja, deuda) | Fiscal (mismo día) + release y transcript; cuadre contra el 10-Q cuando sale | Claude, con el OK del analista. Rutina de §12 |
 | **10-Q / 10-K** (días o semanas después del print) | 4 veces al año | Notas: costos por segmento, deuda, SBC por función. En el 10-K, además: empleados, definiciones, Item 1 si cambió, desagregación de ingresos (OV-4) | PDF del filing vía Fiscal | Claude |
-| **Export de Bloomberg** (consenso) | Antes y después de cada print, como mínimo | `estMatrix`/`cons` en `results-data`, `<t>-bbg.js`, forward de peers | `BBG_CONSENSUS.txt`, `Consensus_Portal.xlsm` | El analista exporta; Claude genera |
+| **Consenso** (Zacks y, si aplica, export de BBG) | **Antes y después de cada print de la empresa** (SAB, 3 dic 2026) | `estMatrix`/`cons` en `results-data`, `<t>-bbg.js`, forward de peers | Zacks vía Fiscal; `BBG_CONSENSUS.txt`, `Consensus_Portal.xlsm` | Claude saca Zacks; el analista exporta BBG y Claude genera |
 | **Submit del modelo Summit** | Cuando el analista hace submit | `summit`, `evolution`, `setup.us`, `submits-data`, Target Multiple, Sensitivity | MCP de Summit (confirmar que ya reingestó la hoja Output) | El analista hace submit; Claude congela |
 | **Proxy (DEF 14A)** | Una vez al año | Consejo, comités, participación, compensación | EDGAR | Claude |
 | **Cambio de ejecutivos** (8-K Item 5.02) | Cuando pasa | MG-TEAM, MG-TRACK | 8-K + página oficial | Claude, con el OK del analista |
@@ -187,7 +189,7 @@ Cada evento dispara una lista fija de archivos que hay que tocar. Así el refres
 
 Para la empresa nueva se recorre §2 y, de cada grupo, se anota qué fuente hay y qué unidades quedan fuera (⏭️):
 - **¿Hay modelo Summit?** Si no, quedan fuera EV-EST, VA-TM, VA-SUB, VA-SENS y las series Summit.
-- **¿Está en el consenso de BBG?** Si no, no hay `cons`, ni forward en Bottom Line, ni Consensus Evolution. Queda decidir si se usa Zacks **[decide SAB]**.
+- **¿Hay consenso?** Zacks vía Fiscal para cualquier empresa (`company_analyst_estimates`: qué métricas y cuántos analistas). ¿Está además en el archivo de BBG? Si se necesita consenso de KPIs, segmentos o métricas que Fiscal no trae, se le pide al analista agregarla.
 - **¿Qué trae Fiscal?** Datasets, cuántos KPIs y desde cuándo, si tiene ajustados y si tiene guía.
 - **¿Es 10-K o 20-F, y en qué moneda?**
 - **¿Hay transcripts?** Fiscal trae los últimos 3 trimestres; lo anterior, del PDF de IR.
@@ -199,8 +201,8 @@ Para la empresa nueva se recorre §2 y, de cada grupo, se anota qué fuente hay 
 
 | # | Tema | Estado |
 |---|---|---|
-| 1 | Empresa que no está en el consenso de BBG: ¿Zacks vía Fiscal con crédito, o sin consenso? | **[decide SAB]** |
-| 2 | Forward de peers sin BBG: ¿Zacks o vacío? | **[decide SAB]** |
+| 1 | Empresa que no está en el consenso de BBG | ✅ Zacks vía Fiscal por defecto; BBG para el detalle (SAB, 3 dic 2026) |
+| 2 | Forward de peers sin BBG | ✅ Zacks, por la misma regla |
 | 3 | Cada cuánto se actualizan los peers trailing y el SPLC | **[decide SAB]** |
 | 4 | GOOGL: EBITDA ajustado de FY2024 = 127,701 en `results-data/googl.js`, sin SBC (con SBC da 150,486) | Revisarlo en el workbook |
 | 5 | ¿Se paga Fiscal después del trial? Este mapa la usa como fuente principal de lo reportado. Sin ella, todo eso vuelve a salir del filing a mano o de EDGAR XBRL | Abierta. Preguntas para SCBG: cuándo termina el trial, si cubre el plan API del portal, si el plan pagado conserva la historia de Zacks |

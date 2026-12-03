@@ -198,6 +198,45 @@ Summit, consenso BBG, SPLC y fotos siguen fuera de Fiscal.
   saliendo de XBRL o del filing.
 - Lo que no son números reportados no cambia de fuente: Summit, el consenso BBG, SPLC, los textos y las citas.
 
+## El mismo cotejo con GOOGL (3 dic 2026)
+
+Hice el mismo ejercicio que con AMZN. Saqué **976 números reportados** de seis archivos del perfil de GOOGL:
+- `results-data/googl.js`;
+- `segments-data/googl.js` (KPIs de monetización, backlog, geografía);
+- `googl-bl-data.js` (gastos y segmentos);
+- `googl-histmult-data.js`.
+
+Se cotejaron **941**, con la misma tolerancia que AMZN. Los otros 35 no se cotejan:
+- **deuda neta (30):** se deriva de la deuda y la caja;
+- **"Model earnings" (5):** es la definición del modelo Summit.
+
+| Bloque del perfil | Números | Coinciden | Diferencia de definición o reexpresión | Fiscal no lo trae |
+|---|---|---|---|---|
+| Results: revenue total y por segmento, 7 líneas, bruta, operativa, neta, EPS, capex, TAC (trimestral 1Q23–3Q26 y anual 2021–25) | 280 + 20 | **300** | — | — |
+| Results: FCF y utilidad por segmento (Services, Cloud, Bets, Alphabet-level) | 100 | 95 | 5: el 2021 que Alphabet reexpresó (el perfil tiene la cifra original; Fiscal, la reexpresada) | — |
+| Results: EBITDA ajustado anual | 5 | 2 | 3 (ver abajo) | — |
+| KPIs: clics pagados, CPC, impresiones, CPI (YoY), backlog, geografía | 83 | **75** | — | 8 (2 trimestres de cada KPI de monetización) |
+| Bottom Line: revenue, costo de ventas, TAC, otros costos, R&D, S&M, G&A, SBC (2019–25 y 1Q23–3Q26) | 161 | 160 | 1: G&A 2019, el perfil le suma la multa de la Comisión Europea | — |
+| Bottom Line: revenue y utilidad de Services y Cloud | 56 | **56** | — | — |
+| Bottom Line: compensación y otros costos por segmento | 56 | — | — | 56 (nota de segmentos) |
+| Historic Multiple: utilidad operativa, caja | 60 | **60** | — | — |
+| Historic Multiple: EBITDA ajustado | 30 | 26 | 4 (ver abajo) | — |
+| Historic Multiple: acciones y EPS sin OI&E | 60 | 41 | 19: el perfil deriva las acciones (utilidad ÷ EPS) y usa la anual en 4Q; Fiscal da la del trimestre | — |
+| Historic Multiple: deuda | 30 | 13 | 17: el "Short-Term Debt" de Fiscal no es la porción circulante de la nota de deuda | — |
+| **Total cotejado** | **941** | **828 (88%)** | **49 (5%)** | **64 (7%)** |
+
+**Lo que encontró el cotejo:**
+- **Dos errores de Fiscal.** En 3Q21 y 3Q22 la depreciación trimestral viene con el acumulado de 9 meses (9,873 en
+  lugar de ~3,900). Por eso el EBITDA ajustado de esos trimestres sale ~5,000 de más. Lo correcto es el filing:
+  **un dato de Fiscal se cuadra antes de congelarlo**, sobre todo en el flujo de efectivo.
+- **Diferencias de definición en la depreciación:** el perfil usa "Depreciation and impairment" (2019–1Q23) y Fiscal,
+  "Depreciation" sin deterioro. Por eso difieren 4Q22, 1Q23 y el EBITDA anual de 2021–22.
+- **Un posible error en el perfil:** el EBITDA ajustado de FY2024 en `results-data/googl.js` es 127,701, que es
+  utilidad operativa más depreciación **sin la SBC** (112,390 + 15,311). Con la definición del propio perfil
+  (+ SBC 22,785) da 150,486. Viene de los reales del modelo Summit; **está pendiente de revisar con SAB**, no se ha cambiado.
+- **Comparación con AMZN:** GOOGL coincide más (88% contra 79%) porque Fiscal trae todos sus KPIs de monetización, el
+  backlog y la geografía. Lo que falta vuelve a ser lo de las **notas** (costos por segmento) y la **deuda**.
+
 ## Inventario F0 de una empresa sin Bloomberg ni Summit: OSCR (3 dic 2026)
 
 Ejercicio de prueba con Oscar Health. **No es un perfil**: SAB decidió el 9 nov 2026 que OSCR no entra al portal

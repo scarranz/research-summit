@@ -1,0 +1,208 @@
+# Mapa de datos de un perfil (PROFILE DATA MAP)
+
+**Qué es.** La lista completa de los datos que necesita un perfil de empresa. Para cada dato dice:
+- de qué fuente sale y por qué esa;
+- qué hacer si esa fuente no lo tiene;
+- en qué archivo se guarda;
+- cuándo y cómo se actualiza;
+- cómo se comprueba que el número está bien.
+
+**Para qué.** Es la base de la que va a salir la nueva versión de `docs/PROFILE_PLAYBOOK.md` y de `/build-profile`.
+Mientras tanto:
+- el **F0** de cada empresa nueva se llena con este mapa;
+- el **Anexo B.1** de la guía es su versión corta.
+
+Si los dos se contradicen, manda este.
+
+**Borrador, 3 dic 2026.** Se basa en:
+- la evaluación de Fiscal.ai (`docs/references/fiscal-ai/MCP_EVALUATION.md`);
+- los cotejos de AMZN (686 números) y GOOGL (941);
+- las reglas vigentes de la guía (regla 10, §20b).
+
+Las secciones marcadas **[decide SAB]** están pendientes de su decisión.
+
+---
+
+## 1. Las fuentes
+
+| Fuente | Qué es | Quién llega y cómo | Qué tan fresca | Qué se puede guardar en el repo (es público) |
+|---|---|---|---|---|
+| **Filings** (SEC: 10-K, 10-Q, 8-K, 20-F, 6-K, DEF 14A, Form 4, 13F) y **IR** (press release, presentación, PDF de la llamada) | El documento primario. **Es lo que se cita** | Claude, desde el PDF completo vía Fiscal (`filing_pdf`) o desde EDGAR. El proxy (DEF 14A) solo está en EDGAR | El día que se publica | Todo, con documento y fecha |
+| **Fiscal.ai (MCP)** | Los filings ya convertidos en números: estados financieros, segmentos, KPIs, métricas ajustadas, transcripts, insiders, 13F, peers, consenso de Zacks. Cada número trae el link a su página | Solo Claude. Se saca una vez y se congela | El mismo día del reporte (NVDA 17 nov 2026) | Los números de la empresa, sí, citando el filing. Lo de Zacks, solo con su crédito, y **los ratings y precios objetivo no se guardan** (licencia) |
+| **Bloomberg** | Consenso con panel amplio y su historia, métricas que la empresa no publica, SPLC (clientes y proveedores), HDS (tenedores) | El analista exporta (`BBG_CONSENSUS.txt`, `Consensus_Portal.xlsm`, exports de SPLC y HDS) y Claude genera el archivo de la empresa | Cuando el analista exporta | Los números ya procesados en el archivo de la empresa, con `asOf`. **El export en bruto nunca** (se queda en Drive) |
+| **MCP de Summit** | El modelo DCF de Summit: proyecciones por snapshot, múltiplo, precio objetivo, WACC | Solo Claude. Se congela con la fecha del snapshot (regla 10) | Cuando el analista hace submit del workbook | Sí, con modelo y fecha del snapshot |
+| **Massive** | Mercado: precio, market cap, EV, historia diaria, opciones, ratings de Benzinga | Solo el portal, en vivo, a través de las funciones (`liveQuote`, `get-market-history`, `covered-calls-massive`, `sync-ratings`) | En tiempo real | Nada: se lee al cargar la página |
+| **El analista** | Elección de peers, calificaciones de Track Record, lectura propia, notas de la llamada (GoodNotes), fotos | En la compuerta de cada unidad | — | Sí, marcado "Our read" o "OURS" |
+
+**Cómo se elige la fuente (en este orden):**
+1. **Lo que se cita es siempre el documento primario.** La fuente por la que se sacó el número no se nombra en el pie: se escribe "10-Q 3Q26", nunca "vía Fiscal".
+2. **Se usa el camino más rápido que da el mismo número que el documento.** Para lo reportado, eso es Fiscal: en minutos, y con 79–88 % de los números del perfil iguales al dólar en AMZN y GOOGL.
+3. **Se cuadra antes de congelar.** Fiscal se equivoca a veces: en GOOGL, la depreciación de 3Q21 y 3Q22 venía con el acumulado de 9 meses. Por eso se toman 3 números al azar por bloque y se comparan contra el filing, siempre contra el estado de flujo de efectivo y contra cualquier trimestre que se vea raro.
+4. **Bloomberg solo entra donde es mejor**: consenso, lo que la empresa no publica, SPLC y HDS.
+5. **Summit solo da lo del modelo.** No es fuente de reales: los reales del modelo se cuadran contra el filing (ver §5, el EBITDA 2024 de GOOGL).
+6. **Massive solo da mercado, y en vivo.** Ningún precio o múltiplo se congela en un panel (regla 10).
+
+---
+
+## 2. Los datos, uno por uno
+
+Columnas:
+- **Unidades:** dónde se usa el dato.
+- **Fuente:** el camino elegido.
+- **Por qué:** la razón de elegirlo.
+- **Si no hay:** el respaldo, o qué pasa con la unidad.
+- **Archivo:** dónde queda congelado.
+- **Se actualiza:** el evento que obliga a refrescarlo (§3).
+
+### 2.1 Identidad de la empresa
+
+| Dato | Unidades | Fuente | Por qué | Si no hay | Archivo | Se actualiza |
+|---|---|---|---|---|---|---|
+| Ticker, bolsa, moneda, cierre fiscal, 10-K o 20-F | F0, OV-1 | EDGAR, más `company_profile` de Fiscal (moneda, datasets) | Lo que la empresa presenta de verdad; no se adivina por el país | — | módulo `<t>.js` (`STD_FACTS`) | si cambia (rara vez) |
+| HQ, incorporación, fundación, empleados, dividendo | OV-1 | 10-K: portada, Item 1, Item 5 (PDF vía Fiscal) | Es el documento primario y trae fecha | IR | `STD_FACTS` | cada 10-K (empleados) |
+| Descripción, cuadrante, productos, timeline | OV-2, OV-3, OV-5, OV-7 | 10-K Item 1, IR, comunicados | Texto parafraseado del primario | prospecto (empresa recién listada) | módulo | cada 10-K o cuando haya un hito |
+| Market cap, EV, precio | OV-1, OV-6, VA-* | **Massive en vivo** (`liveQuote`) | Regla 10: lo de mercado nunca se siembra | La celda dice "live quote unavailable" | — | en vivo |
+
+### 2.2 Reales (estados financieros)
+
+| Dato | Unidades | Fuente | Por qué | Si no hay | Archivo | Se actualiza |
+|---|---|---|---|---|---|---|
+| Revenue, utilidad bruta, operativa, neta, EPS, acciones diluidas (trimestral y anual) | EV-RES-DATA, EV-POST, BL-GEN, VA-HIST | **Fiscal** as-reported (`company_financials_as_reported`); estandarizado para EPS y acciones | Mismo número que el 10-Q, con link a la página. GOOGL: 300 de 300 en Results | 8-K Ex. 99.1 a mano | `results-data/<t>.js` (`act`) | cada print |
+| Líneas de gasto (costo de ventas, R&D, S&M, G&A…) desde ~2019 | BL-GEN (Expense lines) | **Fiscal** as-reported | GOOGL: 160 de 161; la diferencia es G&A 2019 con la multa de la Comisión Europea, que el perfil suma | 10-K a mano | módulo `<t>-bl-data.js` (`A_OPEX`, `A_OPEXQ`) | cada print |
+| CFO, capex, FCF, D&A, SBC | EV-RES-DATA, BL-GEN, VA-HIST | **Fiscal** as-reported del flujo de efectivo, **cuadrado contra el 10-Q** | Rápido, pero es donde Fiscal falla: los trimestres pueden venir con el acumulado del año | 10-Q a mano | `results-data`, `<t>-bl-data.js`, `<t>-histmult-data.js` | cada print |
+| Caja e inversiones; deuda | VA-HIST, deuda neta | Caja: **Fiscal**. Deuda: **nota de deuda del 10-Q** (PDF vía Fiscal) | La caja coincide 30 de 30 en GOOGL. La deuda de Fiscal no trae bien la porción circulante (13 de 30) | XBRL de EDGAR | `<t>-histmult-data.js` | cada print |
+| Métricas ajustadas (Adj. EBITDA, Adj. EPS, FCF ajustado) | EV-RES-DATA, EV-POST | **Fiscal** `company_adjusted_metrics` | UBER 1Q–3Q26 exactas, con link al release | press release a mano. Algunas empresas no tienen (OSCR) | `results-data` | cada print |
+| Cifras reexpresadas | todas | Se toma la **última versión** del filing y se anota en la `note` | Fiscal ya da la reexpresada; el perfil a veces conserva la original (GOOGL 2021) | — | — | cuando la empresa reexpresa |
+
+### 2.3 Segmentos y KPIs
+
+| Dato | Unidades | Fuente | Por qué | Si no hay | Archivo | Se actualiza |
+|---|---|---|---|---|---|---|
+| Revenue y utilidad por segmento, por línea de producto y por geografía | OV-4, TL-GEN, TL-SEG, BL-SEG, EV-RES-DATA | **Fiscal** `company_segments_and_kpis` | 100 % de coincidencia en GOOGL (revenue por línea, utilidad por segmento, geografía) | nota de segmentos a mano | `segments-data/<t>.js`, `results-data`, módulo | cada print |
+| KPIs operativos (RPO, clics, unidades, gross bookings, tiendas, miembros) | TL-SEG, TL-OTH, EV-RES-DATA | **Fiscal**, KPIs | GOOGL: 75 de 83 (backlog y geografía completos). AMZN: RPO el mismo día del reporte | BBG `kpi*`; filing | `segments-data`, `results-data` | cada print |
+| Costos por segmento (compensación, otros), D&A y capex por segmento, SBC por función | BL-SEG, BL-GEN | **Nota del 10-K/10-Q leída del PDF** (`filing_pdf`) | No están en los datos ya procesados de Fiscal (AMZN 73 números, GOOGL 56), pero sí en el PDF: la Nota 15 de GOOGL cuadra | XBRL de EDGAR | `<t>-bl-data.js` (`A_TENK`, `SEG_Y`, `SEG_Q`) | cada 10-K; cada 10-Q si la empresa lo da |
+| Lo que la empresa no publica (shipping trimestral, días de proveedores, D&A por segmento estimado) | BL-GEN, BL-SEG | **Bloomberg**, export de Bottom Line (`bbg_extract.py`) | Es la única fuente | No se pone; nunca se inventa | `<t>-bbg.js` | con cada export de BBG |
+| Definiciones verbatim (segmento, métrica) | TL-SEG, BL-GEN | **10-K** (nota de segmentos, MD&A), del PDF | Tienen que ser textuales | — | `segments-data` | cada 10-K |
+
+### 2.4 Lo que espera el mercado (consenso) y lo que dice la empresa (guía)
+
+| Dato | Unidades | Fuente | Por qué | Si no hay | Archivo | Se actualiza |
+|---|---|---|---|---|---|---|
+| Consenso por periodo (nivel) | EV-RES-DATA, EV-SET, BL-GEN, OV-6, VA-PEERS | **Bloomberg** `BBG_CONSENSUS.txt` y `Consensus_Portal.xlsm`, vía `estMatrix` | Panel amplio y de más años; el equipo ya lo usa para decidir | **[decide SAB]** Zacks vía Fiscal: casi igual en revenue (0.4 % en UBER); en EPS usa otra base (ajustado contra GAAP) | `results-data` (`cons`, `estMatrix.cons`) | con cada export de BBG, sobre todo antes y después de cada print |
+| Historia del consenso (revisiones, consenso antes de cada print) | EV-SET (Consensus Evolution), EV-RES (vintage), VA-HIST forward | **Bloomberg** (snapshots del archivo) | Un solo panel y una sola base en toda la serie | Zacks `history:true` (5 años, con crédito); no se mezcla con BBG en una misma serie | `results-data` (`estMatrix`) | con cada export de BBG |
+| Guía de la empresa | EV-RES-DATA, EV-SET | **Press release y transcript** | Es el rango oficial | Fiscal `company_estimates`, solo las celdas `source:"guidance"`, como aviso de que hay guía nueva. **Nunca** las `guidance_adjusted` ni las `guidance_calculated` | `results-data` (`guide`) | cada print |
+| "Consenso" de Fiscal (`agentic_consensus`) | — | **No se usa** | Lo arma una IA, no viene de brokers | — | — | — |
+| Ratings y precio objetivo de analistas | Pillars ▸ Valuation | **Massive en vivo** (`sync-ratings`) | Ya funciona en el portal | — (Zacks no se guarda: licencia) | Supabase `analyst_ratings` | en vivo, con caché de 24 h |
+
+### 2.5 El modelo de Summit
+
+| Dato | Unidades | Fuente | Por qué | Si no hay modelo | Archivo | Se actualiza |
+|---|---|---|---|---|---|---|
+| Mapa de etiquetas del modelo | F0-SM | MCP de Summit (`list_metrics`, `get_fundamentals`), validado por el autor del modelo | Es el diccionario para congelar sin errores | ⏭️ | `js/summit-map/<t>.js` | cuando cambia la estructura del workbook |
+| Proyecciones por periodo (serie Summit) | EV-RES-DATA, TL-SEG, BL-GEN, BL-SEG, EV-SET | MCP de Summit, congelado con la fecha del snapshot | Regla 10; el navegador nunca llama al MCP | Las series no aparecen | `results-data` (`summit`), `segments-data` (`summit:{}`), `setup.us` | con cada submit |
+| Evolución por snapshot | EV-EST | MCP (`emit_evolution.py`) | Necesita al menos 2 snapshots | ⏭️ | `results-data` (`evolution`) | con cada submit |
+| Múltiplo, precio objetivo, valor justo, WACC | VA-TM, VA-SUB, VA-SENS | MCP `get_valuation_history`. Lo que trae `quality_flags` se marca con advertencia | La hoja Output del modelo | ⏭️ (o ⛔ si el MCP no trae la valuación) | `submits-data/<t>.js`, `<t>-target-multiple-data.js`, `<t>-sensitivity-data.js` | con cada submit |
+| Reales del modelo | — | **No se usan como reales**; se cuadran contra el filing | En GOOGL, el EBITDA ajustado de 2024 (127,701) no incluye la SBC | — | — | — |
+
+### 2.6 Lo de mercado (en vivo)
+
+| Dato | Unidades | Fuente | Por qué | Si no hay | Archivo | Se actualiza |
+|---|---|---|---|---|---|---|
+| Precio, market cap, EV | OV-1, OV-6, VA-PEERS, VA-SENS, VA-TM | **Massive** `liveQuote` | Regla 10 | Aviso "live quote unavailable" | — | en vivo |
+| Historia diaria de precio (Historic Multiple, Submit History) | VA-HIST, VA-SUB | **Massive** `get-market-history` (**sin desplegar**, pendiente de San) | Regla 10 | "⚑ Live data pending" (§20b, caso 1) | — | en vivo |
+| Acciones y deuda en el tiempo | VA-HIST | **Fiscal** (acciones del trimestre), deuda de la nota del 10-Q, escalonadas según la fecha de cada reporte | No es dato de mercado: sale de los filings | XBRL de EDGAR | `<t>-histmult-data.js` | cada print |
+| Múltiplos (propios y de peers) | OV-6, VA-PEERS, VA-HIST | **Se calculan en vivo**: precio en vivo ÷ denominador del archivo | Regla 10 | — | — | en vivo |
+| Opciones | Derivados | Massive en vivo | — | — | — | en vivo |
+
+### 2.7 Peers
+
+| Dato | Unidades | Fuente | Por qué | Si no hay | Archivo | Se actualiza |
+|---|---|---|---|---|---|---|
+| Lista de peers | OV-6, VA-PEERS | **El analista decide**; Fiscal `company_peers` es el punto de partida | La elección es editorial | — | módulo (`A_PEERS`) | cuando el analista quiera |
+| Denominadores trailing (ventas, EBITDA, EPS, crecimiento) | OV-6, VA-PEERS | **Fiscal**, estandarizado LTM | Cubre peers sin BBG ni Summit, en una llamada (MSFT: revenue 346,445, EPS 19.15) | filing del peer | `A_PEERS` (`epsT`, `ebitdaT`, `gt`, con `asOf`) | cada trimestre (cuando reporta el último peer) o en cada print de la empresa **[decide SAB]** |
+| Denominadores forward | OV-6, VA-PEERS | **Bloomberg** si el peer está en el archivo | Panel amplio | **[decide SAB]** Zacks con crédito, o se deja vacío | `A_PEERS` (`epsF`, `ebitdaF`, `gf`) | con cada export de BBG |
+
+### 2.8 Llamadas, notas y texto
+
+| Dato | Unidades | Fuente | Por qué | Si no hay | Archivo | Se actualiza |
+|---|---|---|---|---|---|---|
+| Transcript de la llamada | EV-POST (citas), TL-SEG ("what management said"), BL-GEN | **Fiscal** `company_ir_events_transcript`: el mismo día, con nombre y cargo de quien habla | Rápido y completo. **Solo trae los últimos 3 trimestres** | PDF oficial de IR; `docs/calls/` para lo anterior. Quartr no se conecta | `docs/calls/<T>_<trimestre>.md` (texto) y el módulo `-ce-data.js` (citas) | cada print; **se guarda en `docs/calls/` al momento**, para no perderlo cuando salga de la ventana de 3 trimestres |
+| Citas textuales | EV-POST, TL-SEG | El transcript guardado; se verifica por script palabra por palabra | Regla de citas (§12) | — | `-ce-data.js` | cada print |
+| Notas del analista | EV-NOTES | GoodNotes (PDF) del analista | Son su lectura | Semilla desde el transcript | Supabase `company_theme_record` y la semilla `themes-data/<t>.js` | cada print |
+| Presentación de resultados (deck) | EV-POST, TL-SEG | IR, por `company_ir_events` de Fiscal (trae el link) | — | — | se cita | cada print |
+
+### 2.9 Gobierno, ejecutivos y dueños
+
+| Dato | Unidades | Fuente | Por qué | Si no hay | Archivo | Se actualiza |
+|---|---|---|---|---|---|---|
+| Ejecutivos (nombre, cargo, desde cuándo, bio) | MG-TEAM, MG-TRACK | Página oficial de liderazgo, más el 10-K ("Executive officers") | Es lo oficial y está al día | Fiscal `company_insider_holders` (cargo y acciones) | módulo (`execs`), `img/leadership/` | cuando hay cambios (8-K Item 5.02) y en cada proxy |
+| Consejo, comités, estructura de voto | MG-TEAM, MG-GOV | **Proxy DEF 14A** (EDGAR; Fiscal no lo trae) | Es el único documento que lo tiene completo | — | módulo (`board`, `gov`) | cada proxy (anual, abril–mayo) |
+| Participación de insiders | MG-OWN | Proxy (beneficial ownership); Fiscal `company_insider_holders` para el detalle | El proxy es el oficial; Fiscal está al día | — | módulo | cada proxy |
+| Compras y ventas de insiders | MG-OWN | Portal en vivo (`sync-management`, la llave de Fiscal del portal) | Ya funciona; el plan gratuito cubre 5 empresas | El espacio dice "not available on the current Fiscal.ai plan" | Supabase | en vivo (caché de 24 h) |
+| Tenedores institucionales | MG-OWN ("Top holders") | **Bloomberg HDS** | Completo y con fecha | Fiscal 13F, solo de respaldo (tiene huecos: Pershing se quedó en 1Q26) | módulo | cada trimestre (45 días después de que cierra el trimestre) |
+| SBC, recompras, dividendos | MG-GOV, BL-GEN | **Fiscal** as-reported (flujo de efectivo); SBC por función, de la nota | Igual que los reales | — | módulo, `<t>-bl-data.js` | cada print |
+
+### 2.10 Cadena de suministro y clientes
+
+| Dato | Unidades | Fuente | Por qué | Si no hay | Archivo | Se actualiza |
+|---|---|---|---|---|---|---|
+| Clientes (quién dice que le compra) | TL-CUS | **Bloomberg SPLC** (`load_splc.py`) | Es la única fuente estructurada | 10-K (concentración de clientes) | `segments-data` (`customers`) | cuando el analista exporta (semestral) **[decide SAB]** |
+| Qué le compra cada cliente top | TL-CUS | 10-K, SPLC, llamadas; lo que sale de prensa se marca *estimate* | — | — | `segments-data` (`customers.buys`) | cada 10-K |
+| Proveedores | BL-SPLC | **Bloomberg SPLC**, compilado a mano (todavía no hay cargador) | — | ⏭️ | módulo (`A_SPLC_*`) | igual que clientes |
+
+### 2.11 Lo propio de cada empresa (Miscellaneous)
+
+Se decide en la ficha de cada sub-tab de Misc, pero con estas reglas:
+- los números siguen las filas de arriba;
+- lo de un competidor sale de sus propios filings, y para eso Fiscal también sirve;
+- los datos de industria llevan una fuente con nombre (TrendForce, Counterpoint…).
+
+---
+
+## 3. Cómo se actualiza: los eventos
+
+Cada evento dispara una lista fija de archivos que hay que tocar. Así el refresco no depende de acordarse.
+
+| Evento | Cuándo | Qué se actualiza | Fuente | Quién |
+|---|---|---|---|---|
+| **Print trimestral** (8-K, release, llamada) | 4 veces al año | `act`, guía, KPIs y segmentos en `results-data` y `segments-data`; EV-POST y las citas; el transcript guardado en `docs/calls/`; la semilla de Notes; `<t>-bl-data.js` (gastos); `<t>-histmult-data.js` (acciones, caja, deuda) | Fiscal (mismo día) + release y transcript; cuadre contra el 10-Q cuando sale | Claude, con el OK del analista. Rutina de §12 |
+| **10-Q / 10-K** (días o semanas después del print) | 4 veces al año | Notas: costos por segmento, deuda, SBC por función. En el 10-K, además: empleados, definiciones, Item 1 si cambió, desagregación de ingresos (OV-4) | PDF del filing vía Fiscal | Claude |
+| **Export de Bloomberg** (consenso) | Antes y después de cada print, como mínimo | `estMatrix`/`cons` en `results-data`, `<t>-bbg.js`, forward de peers | `BBG_CONSENSUS.txt`, `Consensus_Portal.xlsm` | El analista exporta; Claude genera |
+| **Submit del modelo Summit** | Cuando el analista hace submit | `summit`, `evolution`, `setup.us`, `submits-data`, Target Multiple, Sensitivity | MCP de Summit (confirmar que ya reingestó la hoja Output) | El analista hace submit; Claude congela |
+| **Proxy (DEF 14A)** | Una vez al año | Consejo, comités, participación, compensación | EDGAR | Claude |
+| **Cambio de ejecutivos** (8-K Item 5.02) | Cuando pasa | MG-TEAM, MG-TRACK | 8-K + página oficial | Claude, con el OK del analista |
+| **13F / HDS** | Cada trimestre (+45 días) | Top holders | Bloomberg HDS | El analista exporta |
+| **SPLC** | **[decide SAB]** | TL-CUS, BL-SPLC | Bloomberg SPLC | El analista exporta |
+| **Lo de mercado** | Siempre | Nada: se lee en vivo | Massive | — |
+
+**Regla de cada refresco:**
+1. Se cambia la fecha en el encabezado del archivo (`updated`, `asOf`, snapshot).
+2. Se cuadran 3 números al azar por bloque contra el documento.
+3. Se anota en la bitácora `docs/profiles/<T>.md`.
+4. Lo viejo no se borra si un panel lo usa como vintage.
+
+---
+
+## 4. Qué se pregunta en F0 con este mapa
+
+Para la empresa nueva se recorre §2 y, de cada grupo, se anota qué fuente hay y qué unidades quedan fuera (⏭️):
+- **¿Hay modelo Summit?** Si no, quedan fuera EV-EST, VA-TM, VA-SUB, VA-SENS y las series Summit.
+- **¿Está en el consenso de BBG?** Si no, no hay `cons`, ni forward en Bottom Line, ni Consensus Evolution. Queda decidir si se usa Zacks **[decide SAB]**.
+- **¿Qué trae Fiscal?** Datasets, cuántos KPIs y desde cuándo, si tiene ajustados y si tiene guía.
+- **¿Es 10-K o 20-F, y en qué moneda?**
+- **¿Hay transcripts?** Fiscal trae los últimos 3 trimestres; lo anterior, del PDF de IR.
+- **¿Hay SPLC y HDS?**
+
+---
+
+## 5. Pendientes y decisiones abiertas
+
+| # | Tema | Estado |
+|---|---|---|
+| 1 | Empresa que no está en el consenso de BBG: ¿Zacks vía Fiscal con crédito, o sin consenso? | **[decide SAB]** |
+| 2 | Forward de peers sin BBG: ¿Zacks o vacío? | **[decide SAB]** |
+| 3 | Cada cuánto se actualizan los peers trailing y el SPLC | **[decide SAB]** |
+| 4 | GOOGL: EBITDA ajustado de FY2024 = 127,701 en `results-data/googl.js`, sin SBC (con SBC da 150,486) | Revisarlo en el workbook |
+| 5 | ¿Se paga Fiscal después del trial? Este mapa la usa como fuente principal de lo reportado. Sin ella, todo eso vuelve a salir del filing a mano o de EDGAR XBRL | Abierta. Preguntas para SCBG: cuándo termina el trial, si cubre el plan API del portal, si el plan pagado conserva la historia de Zacks |
+| 6 | `get-market-history` sin desplegar (Historic Multiple, Submit History) | San |
+| 7 | Script que congele de Fiscal a `results-data` y `segments-data` (hoy los cotejos son a mano en el sandbox) | Después de este mapa, al rehacer `/build-profile` |

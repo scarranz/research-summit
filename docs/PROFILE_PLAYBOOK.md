@@ -2531,6 +2531,9 @@ snapshot; solo lo de mercado (precio, market cap) se lee en vivo.** El navegador
 
 ### B.1 Camino más eficiente por dato (dic 2026)
 
+> **El mapa completo** (cada dato del perfil: fuente y por qué, respaldo, archivo, cuándo se actualiza) vive en
+> `docs/PROFILE_DATA_MAP.md`. Esta sección es su resumen; si difieren, manda el mapa.
+
 La tabla de arriba dice **qué documento se cita**. Esta dice **por dónde conviene sacar el número**: la fuente que
 lo trae más rápido, más completo y con la misma cifra que el documento. El pie del panel sigue citando el
 documento primario, no el conector (regla 3, §20b).

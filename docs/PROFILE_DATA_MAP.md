@@ -14,6 +14,8 @@ Mientras tanto:
 
 Si los dos se contradicen, manda este.
 
+> **Estado de la revisión con SAB (3 dic 2026):** revisados ✅ §2.2 Reales · §2.3 Segmentos y KPIs · §2.4 Consenso y guía · §2.5 Summit · §2.6 Mercado · §2.7 Peers · §2.8 Llamadas · §2.9 Gobierno · §2.10 Cadena de suministro. **Faltan:** §2.1 Identidad, §2.11 Miscellaneous, §3 eventos (repasarla con todas las decisiones) y §4 F0. Después: pasar el mapa a `PROFILE_PLAYBOOK.md` y a `/build-profile`.
+
 **Borrador, 3 dic 2026.** Se basa en:
 - la evaluación de Fiscal.ai (`docs/references/fiscal-ai/MCP_EVALUATION.md`);
 - los cotejos de AMZN (686 números) y GOOGL (941);
@@ -164,13 +166,18 @@ Columnas:
 | Tenedores institucionales | MG-OWN ("Top holders") | **Fiscal 13F** por defecto; **BBG HDS** si la empresa está en el archivo de BBG | Igual que el consenso: Fiscal cubre todo, BBG da el detalle | — | módulo | cada trimestre (45 días después del cierre) |
 | SBC, recompras, dividendos | MG-GOV, BL-GEN | **Fiscal** as-reported (flujo de efectivo); SBC por función, de la nota | Igual que los reales | — | módulo, `<t>-bl-data.js` | cada print |
 
-### 2.10 Cadena de suministro y clientes
+### 2.10 Cadena de suministro y clientes — ✅ revisado con SAB, 3 dic 2026
+
+**Reglas (SAB, 3 dic 2026):**
+- **Fiscal no sustituye al SPLC.** No tiene datos de clientes ni proveedores; lo más cercano son noticias marcadas `customer_event` (`company_news`), que son prensa: sirven para encontrar una relación, que luego se confirma en el filing o se marca *estimate*.
+- **Cada cuánto:** el analista exporta el SPLC **cada 6 meses**.
+- **Empresa sin export de SPLC:** Customers se arma solo con el 10-K (concentración y clientes que la empresa nombra); Supply Chain queda ⏭️.
 
 | Dato | Unidades | Fuente | Por qué | Si no hay | Archivo | Se actualiza |
 |---|---|---|---|---|---|---|
-| Clientes (quién dice que le compra) | TL-CUS | **Bloomberg SPLC** (`load_splc.py`) | Es la única fuente estructurada | 10-K (concentración de clientes) | `segments-data` (`customers`) | cuando el analista exporta (semestral) **[decide SAB]** |
+| Clientes (quién dice que le compra) | TL-CUS | **Bloomberg SPLC** (`load_splc.py`) | Es la única fuente estructurada | 10-K (concentración de clientes) | `segments-data` (`customers`) | cada 6 meses |
 | Qué le compra cada cliente top | TL-CUS | 10-K, SPLC, llamadas; lo que sale de prensa se marca *estimate* | — | — | `segments-data` (`customers.buys`) | cada 10-K |
-| Proveedores | BL-SPLC | **Bloomberg SPLC**, compilado a mano (todavía no hay cargador) | — | ⏭️ | módulo (`A_SPLC_*`) | igual que clientes |
+| Proveedores | BL-SPLC | **Bloomberg SPLC**, compilado a mano (todavía no hay cargador) | — | ⏭️ | módulo (`A_SPLC_*`) | cada 6 meses |
 
 ### 2.11 Lo propio de cada empresa (Miscellaneous)
 
@@ -194,7 +201,7 @@ Cada evento dispara una lista fija de archivos que hay que tocar. Así el refres
 | **Proxy (DEF 14A)** | Una vez al año | Consejo, comités, participación, compensación | EDGAR | Claude |
 | **Cambio de ejecutivos** (8-K Item 5.02) | Cuando pasa | MG-TEAM, MG-TRACK | 8-K + página oficial | Claude, con el OK del analista |
 | **13F / HDS** | Cada trimestre (+45 días) | Top holders | Bloomberg HDS | El analista exporta |
-| **SPLC** | **[decide SAB]** | TL-CUS, BL-SPLC | Bloomberg SPLC | El analista exporta |
+| **SPLC** | Cada 6 meses | TL-CUS, BL-SPLC | Bloomberg SPLC | El analista exporta |
 | **Lo de mercado** | Siempre | Nada: se lee en vivo | Massive | — |
 
 **Regla de cada refresco:**
@@ -223,7 +230,7 @@ Para la empresa nueva se recorre §2 y, de cada grupo, se anota qué fuente hay 
 |---|---|---|
 | 1 | Empresa que no está en el consenso de BBG | ✅ Zacks vía Fiscal por defecto; BBG para el detalle (SAB, 3 dic 2026) |
 | 2 | Forward de peers sin BBG | ✅ Zacks, por la misma regla |
-| 3 | Cada cuánto se actualizan los peers y el SPLC | ✅ Peers: en cada print de la empresa. SPLC: se ve en §2.10 |
+| 3 | Cada cuánto se actualizan los peers y el SPLC | ✅ Peers: en cada print de la empresa. SPLC: cada 6 meses |
 | 4 | GOOGL: EBITDA ajustado de FY2024 = 127,701 en `results-data/googl.js`, sin SBC (con SBC da 150,486) | Revisarlo en el workbook |
 | 5 | ¿Se paga Fiscal después del trial? Este mapa la usa como fuente principal de lo reportado. Sin ella, todo eso vuelve a salir del filing a mano o de EDGAR XBRL | Abierta. Preguntas para SCBG: cuándo termina el trial, si cubre el plan API del portal, si el plan pagado conserva la historia de Zacks |
 | 8 | **Licencia de Fiscal.** Los términos públicos ("Terminal Terms", 20 nov 2026) dan uso "solely for legitimate business purposes" y prohíben distribuir. Los archivos congelados quedan técnicamente accesibles: el repo de GitHub es público y Netlify sirve los `.js` sin login | ✅ **Se acepta como con Bloomberg** (SAB, 3 dic 2026): el portal es de uso interno y de negocio, nadie distribuye los datos. Zacks se congela igual que el consenso de BBG. La excepción son los **transcripts completos de Fiscal**: van a Drive (§2.8) |

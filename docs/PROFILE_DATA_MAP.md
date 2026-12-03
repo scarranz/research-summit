@@ -122,12 +122,16 @@ Columnas:
 | Múltiplos (propios y de peers) | OV-6, VA-PEERS, VA-HIST | **Se calculan en vivo**: precio en vivo ÷ denominador del archivo | Regla 10 | — | — | en vivo |
 | Opciones | Derivados | Massive en vivo | — | — | — | en vivo |
 
-### 2.7 Peers
+### 2.7 Peers — ✅ revisado con SAB, 3 dic 2026
+
+**Reglas (SAB, 3 dic 2026):**
+- **Cuándo:** en cada print de la empresa del perfil se refrescan todos sus peers con lo último que haya; cada peer muestra su `asOf`.
+- **Otra moneda:** los denominadores de un peer que reporta en otra moneda se convierten a dólares con el tipo de cambio de cierre del periodo y se ajustan por la razón del ADR (p. ej. 1 ADR de TSM = 5 acciones). La nota dice el tipo de cambio, su fuente y la razón.
 
 | Dato | Unidades | Fuente | Por qué | Si no hay | Archivo | Se actualiza |
 |---|---|---|---|---|---|---|
 | Lista de peers | OV-6, VA-PEERS | **El analista decide**; Fiscal `company_peers` es el punto de partida | La elección es editorial | — | módulo (`A_PEERS`) | cuando el analista quiera |
-| Denominadores trailing (ventas, EBITDA, EPS, crecimiento) | OV-6, VA-PEERS | **Fiscal**, estandarizado LTM | Cubre peers sin BBG ni Summit, en una llamada (MSFT: revenue 346,445, EPS 19.15) | filing del peer | `A_PEERS` (`epsT`, `ebitdaT`, `gt`, con `asOf`) | cada trimestre (cuando reporta el último peer) o en cada print de la empresa **[decide SAB]** |
+| Denominadores trailing (ventas, EBITDA, EPS, crecimiento) | OV-6, VA-PEERS | **Fiscal**, estandarizado LTM | Cubre peers sin BBG ni Summit, en una llamada (MSFT: revenue 346,445, EPS 19.15) | filing del peer | `A_PEERS` (`epsT`, `ebitdaT`, `gt`, con `asOf`) | en cada print de la empresa (con `asOf` por peer) |
 | Denominadores forward | OV-6, VA-PEERS | La regla del consenso (§2.4): **Zacks vía Fiscal** por defecto; **BBG** si el peer está en el archivo | Cubre cualquier peer | vacío si no hay ninguno | `A_PEERS` (`epsF`, `ebitdaF`, `gf`, con la fuente) | con cada print de la empresa |
 
 ### 2.8 Llamadas, notas y texto
@@ -209,7 +213,7 @@ Para la empresa nueva se recorre §2 y, de cada grupo, se anota qué fuente hay 
 |---|---|---|
 | 1 | Empresa que no está en el consenso de BBG | ✅ Zacks vía Fiscal por defecto; BBG para el detalle (SAB, 3 dic 2026) |
 | 2 | Forward de peers sin BBG | ✅ Zacks, por la misma regla |
-| 3 | Cada cuánto se actualizan los peers trailing y el SPLC | **[decide SAB]** |
+| 3 | Cada cuánto se actualizan los peers y el SPLC | ✅ Peers: en cada print de la empresa. SPLC: se ve en §2.10 |
 | 4 | GOOGL: EBITDA ajustado de FY2024 = 127,701 en `results-data/googl.js`, sin SBC (con SBC da 150,486) | Revisarlo en el workbook |
 | 5 | ¿Se paga Fiscal después del trial? Este mapa la usa como fuente principal de lo reportado. Sin ella, todo eso vuelve a salir del filing a mano o de EDGAR XBRL | Abierta. Preguntas para SCBG: cuándo termina el trial, si cubre el plan API del portal, si el plan pagado conserva la historia de Zacks |
 | 6 | `get-market-history` sin desplegar (Historic Multiple, Submit History) | San |

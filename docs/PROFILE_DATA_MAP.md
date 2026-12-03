@@ -96,13 +96,17 @@ Columnas:
 | "Consenso" de Fiscal (`agentic_consensus`) | — | **No se usa** | Lo arma una IA, no viene de brokers | — | — | — |
 | Ratings y precio objetivo de analistas | Pillars ▸ Valuation | **Massive en vivo** (`sync-ratings`) | Ya funciona en el portal | — (Zacks no se guarda: licencia) | Supabase `analyst_ratings` | en vivo, con caché de 24 h |
 
-### 2.5 El modelo de Summit
+### 2.5 El modelo de Summit — ✅ revisado con SAB, 3 dic 2026
+
+**Submits (SAB, 3 dic 2026):**
+- **Cómo nos enteramos:** el analista avisa después de cada submit, **y** Claude revisa `list_snapshots` al empezar cualquier trabajo sobre la empresa y en cada print. Si hay un snapshot más nuevo que el congelado, lo dice y propone refrescar.
+- **Qué se refresca:** todo junto (serie Summit, Estimates, Setup del próximo print, Submit History, Target Multiple y Sensitivity), para que el perfil nunca muestre dos modelos a la vez.
 
 | Dato | Unidades | Fuente | Por qué | Si no hay modelo | Archivo | Se actualiza |
 |---|---|---|---|---|---|---|
 | Mapa de etiquetas del modelo | F0-SM | MCP de Summit (`list_metrics`, `get_fundamentals`), validado por el autor del modelo | Es el diccionario para congelar sin errores | ⏭️ | `js/summit-map/<t>.js` | cuando cambia la estructura del workbook |
 | Proyecciones por periodo (serie Summit) | EV-RES-DATA, TL-SEG, BL-GEN, BL-SEG, EV-SET | MCP de Summit, congelado con la fecha del snapshot | Regla 10; el navegador nunca llama al MCP | Las series no aparecen | `results-data` (`summit`), `segments-data` (`summit:{}`), `setup.us` | con cada submit |
-| Evolución por snapshot | EV-EST | MCP (`emit_evolution.py`) | Necesita al menos 2 snapshots | ⏭️ | `results-data` (`evolution`) | con cada submit |
+| Evolución por snapshot | EV-EST | MCP (`emit_evolution.py`) | Necesita al menos 2 snapshots | **Sin modelo Summit: Estimates se arma solo con consenso** (historia de Zacks, o de BBG si está en el archivo), rotulado con su fuente (SAB, 3 dic 2026) | `results-data` (`evolution`) | con cada submit; sin modelo, con cada print |
 | Múltiplo, precio objetivo, valor justo, WACC | VA-TM, VA-SUB, VA-SENS | MCP `get_valuation_history`. Lo que trae `quality_flags` se marca con advertencia | La hoja Output del modelo | ⏭️ (o ⛔ si el MCP no trae la valuación) | `submits-data/<t>.js`, `<t>-target-multiple-data.js`, `<t>-sensitivity-data.js` | con cada submit |
 | Reales del modelo | — | **No se usan como reales**; se cuadran contra el filing | En GOOGL, el EBITDA ajustado de 2024 (127,701) no incluye la SBC | — | — | — |
 
@@ -170,7 +174,7 @@ Cada evento dispara una lista fija de archivos que hay que tocar. Así el refres
 | **Print trimestral** (8-K, release, llamada) | 4 veces al año | `act`, guía, KPIs y segmentos en `results-data` y `segments-data`; EV-POST y las citas; el transcript guardado en `docs/calls/`; la semilla de Notes; `<t>-bl-data.js` (gastos); `<t>-histmult-data.js` (acciones, caja, deuda) | Fiscal (mismo día) + release y transcript; cuadre contra el 10-Q cuando sale | Claude, con el OK del analista. Rutina de §12 |
 | **10-Q / 10-K** (días o semanas después del print) | 4 veces al año | Notas: costos por segmento, deuda, SBC por función. En el 10-K, además: empleados, definiciones, Item 1 si cambió, desagregación de ingresos (OV-4) | PDF del filing vía Fiscal | Claude |
 | **Consenso** (Zacks y, si aplica, export de BBG) | **Antes y después de cada print de la empresa** (SAB, 3 dic 2026) | `estMatrix`/`cons` en `results-data`, `<t>-bbg.js`, forward de peers | Zacks vía Fiscal; `BBG_CONSENSUS.txt`, `Consensus_Portal.xlsm` | Claude saca Zacks; el analista exporta BBG y Claude genera |
-| **Submit del modelo Summit** | Cuando el analista hace submit | `summit`, `evolution`, `setup.us`, `submits-data`, Target Multiple, Sensitivity | MCP de Summit (confirmar que ya reingestó la hoja Output) | El analista hace submit; Claude congela |
+| **Submit del modelo Summit** | Cuando el analista hace submit (avisa él; Claude además revisa `list_snapshots` en cada sesión de la empresa y en cada print) | Todo junto: `summit`, `evolution`, `setup.us`, `submits-data`, Target Multiple, Sensitivity | MCP de Summit (confirmar que ya reingestó la hoja Output) | El analista hace submit; Claude congela |
 | **Proxy (DEF 14A)** | Una vez al año | Consejo, comités, participación, compensación | EDGAR | Claude |
 | **Cambio de ejecutivos** (8-K Item 5.02) | Cuando pasa | MG-TEAM, MG-TRACK | 8-K + página oficial | Claude, con el OK del analista |
 | **13F / HDS** | Cada trimestre (+45 días) | Top holders | Bloomberg HDS | El analista exporta |
@@ -188,7 +192,7 @@ Cada evento dispara una lista fija de archivos que hay que tocar. Así el refres
 ## 4. Qué se pregunta en F0 con este mapa
 
 Para la empresa nueva se recorre §2 y, de cada grupo, se anota qué fuente hay y qué unidades quedan fuera (⏭️):
-- **¿Hay modelo Summit?** Si no, quedan fuera EV-EST, VA-TM, VA-SUB, VA-SENS y las series Summit.
+- **¿Hay modelo Summit?** Si no, quedan fuera VA-TM, VA-SUB, VA-SENS y las series Summit; **EV-EST se arma solo con consenso**.
 - **¿Hay consenso?** Zacks vía Fiscal para cualquier empresa (`company_analyst_estimates`: qué métricas y cuántos analistas). ¿Está además en el archivo de BBG? Si se necesita consenso de KPIs, segmentos o métricas que Fiscal no trae, se le pide al analista agregarla.
 - **¿Qué trae Fiscal?** Datasets, cuántos KPIs y desde cuándo, si tiene ajustados y si tiene guía.
 - **¿Es 10-K o 20-F, y en qué moneda?**

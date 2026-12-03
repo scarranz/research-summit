@@ -110,7 +110,9 @@ Columnas:
 | Múltiplo, precio objetivo, valor justo, WACC | VA-TM, VA-SUB, VA-SENS | MCP `get_valuation_history`. Lo que trae `quality_flags` se marca con advertencia | La hoja Output del modelo | ⏭️ (o ⛔ si el MCP no trae la valuación) | `submits-data/<t>.js`, `<t>-target-multiple-data.js`, `<t>-sensitivity-data.js` | con cada submit |
 | Reales del modelo | — | **No se usan como reales**; se cuadran contra el filing | En GOOGL, el EBITDA ajustado de 2024 (127,701) no incluye la SBC | — | — | — |
 
-### 2.6 Lo de mercado (en vivo)
+### 2.6 Lo de mercado (en vivo) — ✅ revisado con SAB, 3 dic 2026
+
+**Definiciones (SAB, 3 dic 2026):** **EV = market cap en vivo + deuda financiera − (efectivo + inversiones de corto plazo).** Sin inversiones de largo plazo ni participaciones en otras empresas, sin interés minoritario ni preferentes. **Deuda neta = deuda financiera − (efectivo + inversiones de corto plazo).** La misma definición en todo el perfil (Key Facts, Historic Multiple, Peers, Target Multiple, Sensitivity).
 
 | Dato | Unidades | Fuente | Por qué | Si no hay | Archivo | Se actualiza |
 |---|---|---|---|---|---|---|

@@ -63,6 +63,24 @@ Zacks vigente ese mismo día, en el mismo periodo (trimestre siguiente y los añ
 (SOFI, MA, TSM, CART, APP, nombres nuevos). Para EBITDA y EPS sirve de referencia. Un P/E forward con Zacks es un P/E
 **ajustado**: no se puede mezclar con la serie GAAP de Bloomberg.
 
+## P/E forward de AMZN con Zacks (3 dic 2026)
+
+AMZN hoy no tiene P/E forward en el portal: el consenso de Bloomberg es GAAP y trae las ganancias por Anthropic. Con
+Zacks sí se puede armar:
+
+- **Base:** los pronósticos trimestrales de Zacks vienen sin esas ganancias y coinciden con el EPS sin partidas no
+  operativas del portal (3Q26 2.01 contra 1.98; 2Q26 1.83 contra 1.95; 4Q25 1.98 contra 1.87).
+- **Trampa:** el año fiscal en curso de Zacks mezcla los trimestres ya reportados, que son GAAP y traen las ganancias.
+  Por eso FY2026 (12.89) sale más alto que FY2027 (10.79). → El NTM se arma **sumando los consensos de los 4 trimestres
+  no reportados**, no ponderando los años.
+- **Split:** antes del 6 jun 2022, los consensos de Zacks vienen sin ajustar por el split 20 a 1; hay que dividirlos entre 20.
+- **Resultado** (medianas por año, forward contra trailing): 2023 70.9× contra 119.8×; 2024 38.2× contra 50.1×;
+  2025 32.3× contra 37.9×; 2026 27.4× contra 38.4×. Hoy: **25.2× forward** contra 34.5× trailing (NTM EPS $10.22 contra
+  LTM $7.47).
+- El cuarto trimestre hacia adelante tiene pocos analistas (3–8 en algunos tramos).
+- La gráfica se armó fuera del repo, como archivo local (`amzn_fwd_pe_zacks.html`), porque los datos de Zacks tienen
+  licencia y el repo es público. Si se lleva al portal, se congela en un archivo de datos con el crédito a Zacks.
+
 ## Lectura hasta ahora
 
 Vale la pena para **construir y actualizar perfiles**: reales trimestrales con su fuente, KPIs, transcripts el mismo

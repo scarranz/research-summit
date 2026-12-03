@@ -74,14 +74,14 @@ Columnas:
 | Métricas ajustadas (Adj. EBITDA, Adj. EPS, FCF ajustado) | EV-RES-DATA, EV-POST | **Fiscal** `company_adjusted_metrics` | UBER 1Q–3Q26 exactas, con link al release | press release a mano. Algunas empresas no tienen (OSCR) | `results-data` | cada print |
 | Cifras reexpresadas | todas | **Siempre la última reexpresada**, con una nota que diga qué cambió y desde qué filing | Fiscal ya da la reexpresada; el perfil a veces conserva la original (GOOGL 2021) | — | — | cuando la empresa reexpresa |
 
-### 2.3 Segmentos y KPIs
+### 2.3 Segmentos y KPIs — ✅ revisado con SAB, 3 dic 2026
 
 | Dato | Unidades | Fuente | Por qué | Si no hay | Archivo | Se actualiza |
 |---|---|---|---|---|---|---|
-| Revenue y utilidad por segmento, por línea de producto y por geografía | OV-4, TL-GEN, TL-SEG, BL-SEG, EV-RES-DATA | **Fiscal** `company_segments_and_kpis` | 100 % de coincidencia en GOOGL (revenue por línea, utilidad por segmento, geografía) | nota de segmentos a mano | `segments-data/<t>.js`, `results-data`, módulo | cada print |
-| KPIs operativos (RPO, clics, unidades, gross bookings, tiendas, miembros) | TL-SEG, TL-OTH, EV-RES-DATA | **Fiscal**, KPIs | GOOGL: 75 de 83 (backlog y geografía completos). AMZN: RPO el mismo día del reporte | BBG `kpi*`; filing | `segments-data`, `results-data` | cada print |
+| Revenue y utilidad por segmento, por línea de producto y por geografía | OV-4, TL-GEN, TL-SEG, BL-SEG, EV-RES-DATA | **Fiscal** `company_segments_and_kpis`. **Si la empresa reorganiza segmentos:** se pega la historia vieja a la nueva, con una marca visible en el periodo donde cambia la definición (línea vertical + nota que diga qué cambió y desde qué filing) | 100 % de coincidencia en GOOGL (revenue por línea, utilidad por segmento, geografía) | nota de segmentos a mano | `segments-data/<t>.js`, `results-data`, módulo | cada print |
+| KPIs operativos (RPO, clics, unidades, gross bookings, tiendas, miembros) | TL-SEG, TL-OTH, EV-RES-DATA | **Fiscal**, KPIs. **Qué KPIs entran:** los que la empresa reporta en el release o comenta en la llamada, más los que el analista escoja de la lista completa de Fiscal; en F0 Claude presenta la lista completa (marcando los que la empresa destaca) y el analista aprueba. **Si a Fiscal le falta un trimestre:** se llena del release a mano y la `note` lo dice | GOOGL: 75 de 83 (backlog y geografía completos). AMZN: RPO el mismo día del reporte | BBG `kpi*`; filing | `segments-data`, `results-data` | cada print |
 | Costos por segmento (compensación, otros), D&A y capex por segmento, SBC por función | BL-SEG, BL-GEN | **Nota del 10-K/10-Q leída del PDF** (`filing_pdf`) | No están en los datos ya procesados de Fiscal (AMZN 73 números, GOOGL 56), pero sí en el PDF: la Nota 15 de GOOGL cuadra | XBRL de EDGAR | `<t>-bl-data.js` (`A_TENK`, `SEG_Y`, `SEG_Q`) | cada 10-K; cada 10-Q si la empresa lo da |
-| Lo que la empresa no publica (shipping trimestral, días de proveedores, D&A por segmento estimado) | BL-GEN, BL-SEG | **Bloomberg**, export de Bottom Line (`bbg_extract.py`) | Es la única fuente | No se pone; nunca se inventa | `<t>-bbg.js` | con cada export de BBG |
+| Lo que la empresa no publica (shipping trimestral, días de proveedores, D&A por segmento estimado) | BL-GEN, BL-SEG | **Bloomberg**, export de Bottom Line (`bbg_extract.py`), **siempre marcado "Bloomberg estimate"** para que no se confunda con un dato reportado | Es la única fuente | No se pone; nunca se inventa | `<t>-bbg.js` | con cada export de BBG |
 | Definiciones verbatim (segmento, métrica) | TL-SEG, BL-GEN | **10-K** (nota de segmentos, MD&A), del PDF | Tienen que ser textuales | — | `segments-data` | cada 10-K |
 
 ### 2.4 Lo que espera el mercado (consenso) y lo que dice la empresa (guía)

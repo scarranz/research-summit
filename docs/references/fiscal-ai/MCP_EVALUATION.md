@@ -39,6 +39,30 @@ consulta en vivo.
 - La base del EPS puede incluir partidas de una sola vez. Ejemplo: AMZN FY2026 12.89 contra FY2027 10.78, porque 2026 lleva ganancias por inversiones. Hay que revisarlo por empresa, como ya se hace con el P/E sin otros ingresos de GOOGL.
 - Con un panel chico, el nivel puede diferir del de Bloomberg; la dirección del movimiento sí sirve.
 
+## Zacks contra Bloomberg, UBER (3 dic 2026)
+
+Tomé las 19 fechas del archivo de Bloomberg desde feb 2022. Para cada una, comparé el consenso de Bloomberg con el de
+Zacks vigente ese mismo día, en el mismo periodo (trimestre siguiente y los años FY+1 a FY+3).
+
+| Métrica | Pares comparados | Diferencia típica (mediana) | Pares con menos de 2% | Se movieron en la misma dirección |
+|---|---|---|---|---|
+| Revenue | 76 | **0.4%** | 69 de 76 | 31 de 35 |
+| EBITDA | 54 | 1.9% | 30 de 54 | **26 de 42** |
+| EPS | 57 | 6.1% | 8 de 57 | 36 de 45 |
+
+- **Revenue:** prácticamente iguales. Para el año siguiente, la diferencia es de 0–1% desde 2023.
+- **EBITDA:** el nivel se parece (1–2%), pero **las revisiones no siempre van en el mismo sentido**. Bloomberg usa
+  "comparable EBITDA" y Zacks el EBITDA ajustado de cada analista, y su panel es chico (~12). Para leer *cómo cambió el
+  consenso*, Bloomberg sigue siendo más confiable.
+- **EPS:** **la base es distinta**. El archivo de Bloomberg trae EPS GAAP (`IS_COMP_EPS_GAAP`) y Zacks trae EPS ajustado.
+  En 2022–23, cuando UBER estaba cerca de cero y tenía ganancias y pérdidas por inversiones, la diferencia es enorme.
+  Desde 2025 convergen (1–4%).
+- Panel de Zacks en UBER: mediana de 12 analistas.
+
+**Conclusión:** para revenue, Zacks puede sustituir a Bloomberg, y sirve para las empresas que no están en el archivo
+(SOFI, MA, TSM, CART, APP, nombres nuevos). Para EBITDA y EPS sirve de referencia. Un P/E forward con Zacks es un P/E
+**ajustado**: no se puede mezclar con la serie GAAP de Bloomberg.
+
 ## Lectura hasta ahora
 
 Vale la pena para **construir y actualizar perfiles**: reales trimestrales con su fuente, KPIs, transcripts el mismo
@@ -51,7 +75,7 @@ el modelo Summit.
    - la fecha exacta en que termina el trial;
    - si la membresía anual también cubre el plan de API del portal;
    - si el plan pagado mantiene los 5 años de historia de Zacks.
-2. Comparar la historia de Zacks con `BBG_CONSENSUS.txt` para UBER en las mismas fechas: ¿las curvas se mueven igual?
+2. ~~Comparar la historia de Zacks con `BBG_CONSENSUS.txt` para UBER~~ — hecho, ver la sección de arriba.
 3. Poner el P/E forward de Zacks junto a la serie de Bloomberg en la gráfica de Historic Multiple de AMZN o GOOGL, y
    comparar los años que se traslapan.
 4. Opcional: hacer con Fiscal el inventario de datos de una empresa nueva y medir cuánto trabajo ahorra.

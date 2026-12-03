@@ -33,6 +33,75 @@ consulta en vivo.
 | 13F | Tiger Global tiene el 3Q26 completo (presentado el 16 nov). **Pershing Square se quedó en el 1Q26**: el 2Q y el 3Q aparecen como "not yet available". Hay huecos según el fondo. |
 | Otros | Fund letters con postura de cada tesis (596 sobre ASML), insiders, peers, filings en PDF y precios. |
 
+## Catálogo completo (3 dic 2026)
+
+El MCP tiene **65 funciones**. Todas las de empresa respondieron con AMZN en el trial; ninguna dio error de plan.
+13 son de fondos/ETFs y 7 de portafolios del dashboard de Fiscal: no sirven para los perfiles.
+
+| Grupo | Funciones | Qué trae (probado con AMZN) | Uso en un perfil |
+|---|---|---|---|
+| Identidad | `company_profile`, `company_logo`, `companies_list` | sector GICS, CIK, FIGI, moneda de reporte, fecha del próximo reporte, descripción, link a Fiscal; logo | Key Facts (no trae empleados ni fundación) |
+| Estados financieros | `company_financials_standardized` (187 métricas: 53 resultados, 74 balance, 60 flujo), `company_financials_as_reported` | anual desde 2005, trimestral desde 2015; cada número con `auditUrl` a la página del filing; marca reexpresiones | Results (actuals), Bottom Line, Key Facts |
+| Segmentos y KPIs | `company_segments_and_kpis` | AMZN 20 series desde 4Q19 (segmentos, líneas de producto, utilidad y capex por segmento, RPO, m²). Otras: SPCX 36, VEEV 19, SPOT 13, TPL 12, TBBB 9, SFM 6 | Top Line, Results |
+| Ajustados | `company_adjusted_metrics` | 13 métricas ajustadas (revenue, GP, EBIT, EBITDA, NI, EPS, FCF, capex y márgenes) desde 2021 | Results (base ajustada) |
+| Ratios | `company_ratios` (291), `company_daily_ratios` (31 con historia diaria), `ratios_list` | trailing, márgenes, crecimiento, deuda, por empleado; 39 forward (P/E, EV/EBITDA… sobre Zacks) solo el valor de hoy | Peers (referencia), cotejo |
+| Mercado | `company_stock_prices` (desde 1997), `company_shares_outstanding` (desde 2005), `company_stock_splits`, `company_dividends` | split 20:1 de 2022; sin dividendos | solo análisis fuera del portal (en el portal el mercado va en vivo con Massive) |
+| Consenso Zacks | `company_analyst_estimates` (+ `history`), `company_analyst_ratings` | 7 métricas, historia de 5 años; precio objetivo y rating con número de analistas | Estimates (respaldo), Peers forward |
+| Estimados propios | `company_estimates`, `company_earnings_summary` | "agentic consensus" de Fiscal + guidance; resumen de EPS/revenue reportados | no usar como consenso |
+| Reportes y llamadas | `company_ir_events`, `company_ir_events_transcript`, `company_ir_events_audio_link`, `events_calendar` | por trimestre: press release, presentación, 10-Q, audio y transcript. **Solo los últimos 3 trimestres** (q3-2024 da "Transcript not found") | Earnings (Setup, Post-Results), Notes |
+| Filings | `company_filings`, `filing_pdf`, `filing_page_image` | 527 documentos desde 2005 (22 10-K, 66 10-Q, 433 8-K) | textos verbatim del 10-K |
+| Propiedad | `company_insider_holders`, `company_insider_transactions` (326), `company_institutional_holders` (6,290 tenedores), `holder_institutional_holdings`, PDFs de Form 4 / 13F | insiders con cargo y %; 13F por trimestre | Management ▸ Ownership (13F con huecos por fondo) |
+| Peers | `company_peers` | lista ordenada con tipo de relación y segmento en el que compite | OV-6 / VA-PEERS (punto de partida) |
+| Noticias | `company_news`, `company_news_summary`, `top_news` | últimas 2 semanas y resumen diario | contexto, no fuente de un dato |
+| Inversionistas | `company_fund_letters` y 6 más | tesis de fondos con postura y cita (AMZN: 3.5 MB de cartas) | Misc / lectura del analista |
+| Políticos | `company_politician_trades` | 1,267 operaciones de congresistas en AMZN | no aplica |
+
+## Rastreo de un perfil completo: GOOGL (3 dic 2026)
+
+Tomé las 44 unidades de `docs/profiles/GOOGL.md` y, para cada una, de dónde salieron sus números y si Fiscal los
+trae listos. Cotejos hechos contra los archivos del perfil:
+- **backlog** 2Q26 519,500 / 3Q26 567,700;
+- **TAC**;
+- **depreciación** 1Q19 2,613;
+- **acciones diluidas 1Q19** 14,014.74 (ya ajustadas por el split) contra 14,015;
+- **segmentos** desde 2019.
+
+Todo coincide.
+
+| Sección ▸ unidad | Cómo se hizo | Camino más eficiente ahora | Qué ahorra |
+|---|---|---|---|
+| OV-1 Key Facts | 10-K a mano + market cap en vivo (Massive) | Fiscal `company_profile` (CIK, sector, próximo reporte) + 10-K para empleados, sede y fundación; Massive en vivo | poco |
+| OV-2/3/5/7 (texto, cuadrante, productos, timeline) | 10-K Item 1, IR | igual (es redacción del analista) | — |
+| OV-4 How it makes money | cifras del 10-K | Fiscal segmentos + geografía | captura y cuadre |
+| OV-6 / VA-PEERS | denominadores de 10-K y BBG por peer | Fiscal `company_peers` + estandarizado LTM de cada peer (MSFT: revenue 346,445, EPS 19.15 en una llamada); múltiplo en vivo con Massive | un 10-K por peer |
+| EV-RES-DATA (actuals) | BBG reportado, cuadrado contra XBRL | Fiscal estandarizado + segmentos (mismo día) | el cuadre contra XBRL |
+| EV-RES-DATA (consenso) | `estMatrix` de BBG, 30 snapshots | igual — BBG | — |
+| EV-RES-DATA / EV-EST / VA-TM / VA-SUB / VA-SENS (Summit) | MCP de Summit congelado | igual | — |
+| TL-SEG KPIs (TAC, clics pagados, CPC, impresiones, backlog) | BBG reportado | Fiscal KPIs (los 5 están) | depender del export |
+| TL-OTH líneas y geografía | 10-K Nota 2 | Fiscal segmentos (US, EMEA, APAC, Other Americas) | captura |
+| TL-CUS | 10-K verbatim + SPLC | igual (SPLC solo BBG) | — |
+| EV-SET | BBG + Summit + notas del CFO | igual; notas del CFO del transcript de Fiscal | buscar el transcript |
+| EV-POST | PDFs de IR descargados, cita por cita | Fiscal transcript con hablante y cargo, mismo día; **solo los últimos 3 trimestres**, lo anterior sigue en `docs/calls/` | descarga y reconocimiento de hablantes |
+| EV-NOTES | notas a mano de SAB | igual | — |
+| BL-GEN-1…5 (márgenes, puente, OI&E, SBC, gastos) | export BBG + líneas del 10-K | historia: Fiscal estandarizado y "as reported" (S&M y G&A por separado, OI&E por componente); forward: BBG; definiciones: texto del 10-K | captura de historia |
+| BL-SEG | utilidad por segmento del 10-K + consenso BBG | historia: Fiscal (Services, Cloud, Bets, corporativo); consenso: BBG | captura |
+| BL-SPLC | SPLC de BBG | igual | — |
+| VA-HIST | script sobre EDGAR XBRL, depreciación leída filing por filing, acciones ×20 antes del split | Fiscal estandarizado trimestral desde 2015, ya ajustado por split; precio en vivo con Massive | el script completo |
+| VA-TM (deuda neta) | 10-Q a mano | Fiscal balance | poco |
+| MG-TEAM | página de liderazgo + DEF 14A | igual | — |
+| MG-OWN | DEF 14A (14 insiders por clase) + >5% | proxy sigue siendo la cita; Fiscal insiders por clase (Brin, Page, Schmidt, Doerr) y 13F para >5% como punto de partida | armar la tabla |
+| MG-GOV | 10-K (SBC, recompras, dividendos) + proxy | cifras: Fiscal flujo; gobierno: proxy | poco |
+| MG-TRACK | cifras del portal + citas | igual | — |
+| MISC-comp | tabla de segmentos de cada competidor, filing por filing | Fiscal segmentos de cada uno (AWS, MSFT Azure/Intelligent Cloud, ORCL OCI y RPO) | un filing por competidor |
+| MISC-capex / capacity | real + Summit + guía + backlog | real y backlog: Fiscal; Summit: MCP; guía: transcripts | captura |
+| MISC-strategy | transcripts oficiales | Fiscal transcripts (3 últimos trimestres) | descarga |
+| MISC-tam | terceros (WPP, Synergy) | igual | — |
+
+**Resultado:** de las 44 unidades, **~22 sacan sus números más rápido con Fiscal**. Son los reales, segmentos, KPIs,
+historia de gastos, Historic Multiple, peers, competidores y transcripts. Lo que **no cambia** es Summit (MCP), el
+consenso y la cadena de suministro (BBG), la redacción del analista y lo que solo está en el proxy o en terceros.
+Lo que más trabajo ahorra: el script de Historic Multiple, el cuadre de actuals y los filings de peers y competidores.
+
 ## Limitaciones del P/E forward con Zacks
 
 - La historia empieza en **2022**; Bloomberg tiene más años.
@@ -94,6 +163,9 @@ el modelo Summit.
    - si la membresía anual también cubre el plan de API del portal;
    - si el plan pagado mantiene los 5 años de historia de Zacks.
 2. ~~Comparar la historia de Zacks con `BBG_CONSENSUS.txt` para UBER~~ — hecho, ver la sección de arriba.
-3. Poner el P/E forward de Zacks junto a la serie de Bloomberg en la gráfica de Historic Multiple de AMZN o GOOGL, y
+3. ~~Mapear de dónde sale cada dato~~ — hecho: catálogo completo, rastreo de GOOGL y matriz en
+   `docs/PROFILE_PLAYBOOK.md` Anexo B.1 + F0 (§6.1 #7/#7b/#8, §6.2) + §20b. La guía de la empresa en Fiscal
+   (`company_estimates`) solo es oficial en celdas `source: "guidance"`; el resto lo ajusta Fiscal.
+4. Poner el P/E forward de Zacks junto a la serie de Bloomberg en la gráfica de Historic Multiple de AMZN o GOOGL, y
    comparar los años que se traslapan.
-4. Opcional: hacer con Fiscal el inventario de datos de una empresa nueva y medir cuánto trabajo ahorra.
+5. Opcional: hacer con Fiscal el inventario de datos de una empresa nueva y medir cuánto trabajo ahorra.

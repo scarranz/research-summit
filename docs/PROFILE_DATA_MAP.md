@@ -134,12 +134,16 @@ Columnas:
 | Denominadores trailing (ventas, EBITDA, EPS, crecimiento) | OV-6, VA-PEERS | **Fiscal**, estandarizado LTM | Cubre peers sin BBG ni Summit, en una llamada (MSFT: revenue 346,445, EPS 19.15) | filing del peer | `A_PEERS` (`epsT`, `ebitdaT`, `gt`, con `asOf`) | en cada print de la empresa (con `asOf` por peer) |
 | Denominadores forward | OV-6, VA-PEERS | La regla del consenso (§2.4): **Zacks vía Fiscal** por defecto; **BBG** si el peer está en el archivo | Cubre cualquier peer | vacío si no hay ninguno | `A_PEERS` (`epsF`, `ebitdaF`, `gf`, con la fuente) | con cada print de la empresa |
 
-### 2.8 Llamadas, notas y texto
+### 2.8 Llamadas, notas y texto — ✅ revisado con SAB, 3 dic 2026
+
+**Reglas (SAB, 3 dic 2026):**
+- **Dónde se guarda el transcript:** SAB prefería `docs/calls/` en el repo, pero los términos de Fiscal no permiten redistribuir su contenido (ver §5, #8). Por eso: el transcript completo de **Fiscal** va **fuera del repo**, en Drive (`Summit/Docs/…/calls/<TICKER>/`). En el repo solo van las citas que usa el perfil, ya verificadas. El transcript **oficial de IR** (PDF de la empresa) sí puede ir a `docs/calls/`.
+- **Cuántas llamadas en una empresa nueva:** los **últimos 8 trimestres** desde el principio: los 3 de Fiscal y los otros 5 del PDF oficial de IR.
 
 | Dato | Unidades | Fuente | Por qué | Si no hay | Archivo | Se actualiza |
 |---|---|---|---|---|---|---|
-| Transcript de la llamada | EV-POST (citas), TL-SEG ("what management said"), BL-GEN | **Fiscal** `company_ir_events_transcript`: el mismo día, con nombre y cargo de quien habla | Rápido y completo. **Solo trae los últimos 3 trimestres** | PDF oficial de IR; `docs/calls/` para lo anterior. Quartr no se conecta | `docs/calls/<T>_<trimestre>.md` (texto) y el módulo `-ce-data.js` (citas) | cada print; **se guarda en `docs/calls/` al momento**, para no perderlo cuando salga de la ventana de 3 trimestres |
-| Citas textuales | EV-POST, TL-SEG | El transcript guardado; se verifica por script palabra por palabra | Regla de citas (§12) | — | `-ce-data.js` | cada print |
+| Transcript de la llamada | EV-POST (citas), TL-SEG ("what management said"), BL-GEN | **Fiscal** `company_ir_events_transcript`: el mismo día, con nombre y cargo de quien habla | Rápido y completo. **Solo trae los últimos 3 trimestres** | PDF oficial de IR; `docs/calls/` para lo anterior. Quartr no se conecta | Drive `calls/<TICKER>/` (Fiscal) o `docs/calls/` (PDF oficial de IR) y el módulo `-ce-data.js` (citas) | cada print; **se guarda al momento**, para no perderlo cuando salga de la ventana de 3 trimestres |
+| Citas textuales | EV-POST, TL-SEG | El transcript guardado (Drive o `docs/calls/`); se verifica por script palabra por palabra | Regla de citas (§12) | — | `-ce-data.js` | cada print |
 | Notas del analista | EV-NOTES | GoodNotes (PDF) del analista | Son su lectura | Semilla desde el transcript | Supabase `company_theme_record` y la semilla `themes-data/<t>.js` | cada print |
 | Presentación de resultados (deck) | EV-POST, TL-SEG | IR, por `company_ir_events` de Fiscal (trae el link) | — | — | se cita | cada print |
 
@@ -202,7 +206,7 @@ Para la empresa nueva se recorre §2 y, de cada grupo, se anota qué fuente hay 
 - **¿Hay consenso?** Zacks vía Fiscal para cualquier empresa (`company_analyst_estimates`: qué métricas y cuántos analistas). ¿Está además en el archivo de BBG? Si se necesita consenso de KPIs, segmentos o métricas que Fiscal no trae, se le pide al analista agregarla.
 - **¿Qué trae Fiscal?** Datasets, cuántos KPIs y desde cuándo, si tiene ajustados y si tiene guía.
 - **¿Es 10-K o 20-F, y en qué moneda?**
-- **¿Hay transcripts?** Fiscal trae los últimos 3 trimestres; lo anterior, del PDF de IR.
+- **¿Hay transcripts?** Se cargan los últimos 8 trimestres: 3 de Fiscal (a Drive) y 5 del PDF oficial de IR.
 - **¿Hay SPLC y HDS?**
 
 ---
@@ -216,5 +220,6 @@ Para la empresa nueva se recorre §2 y, de cada grupo, se anota qué fuente hay 
 | 3 | Cada cuánto se actualizan los peers y el SPLC | ✅ Peers: en cada print de la empresa. SPLC: se ve en §2.10 |
 | 4 | GOOGL: EBITDA ajustado de FY2024 = 127,701 en `results-data/googl.js`, sin SBC (con SBC da 150,486) | Revisarlo en el workbook |
 | 5 | ¿Se paga Fiscal después del trial? Este mapa la usa como fuente principal de lo reportado. Sin ella, todo eso vuelve a salir del filing a mano o de EDGAR XBRL | Abierta. Preguntas para SCBG: cuándo termina el trial, si cubre el plan API del portal, si el plan pagado conserva la historia de Zacks |
+| 8 | **Licencia de Fiscal.** Los términos públicos ("Terminal Terms", 20 nov 2026, https://fiscal.ai/terms-of-service) dan uso "solely for legitimate business purposes" y prohíben copiar o distribuir. Además dicen que los financieros y estimados son de S&P Market Intelligence, con derechos exclusivos. Solo se leyeron esos términos, no los del API/MCP ni el Order Form de SCBG. Afecta: (1) transcripts (ya resuelto: a Drive); (2) **el consenso Zacks congelado en `results-data`, en un repo público**; (3) los números de la empresa: son hechos del filing y se citan al filing, pero salen de Fiscal | Preguntar a SCBG/Fiscal antes de congelar Zacks en el repo. Mientras tanto, el consenso Zacks no se sube al repo público |
 | 6 | `get-market-history` sin desplegar (Historic Multiple, Submit History) | San |
 | 7 | Script que congele de Fiscal a `results-data` y `segments-data` (hoy los cotejos son a mano en el sandbox) | Después de este mapa, al rehacer `/build-profile` |

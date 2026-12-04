@@ -8,7 +8,9 @@ You are building (or restructuring) the company profile for: **$ARGUMENTS**
 The process, the order and the content rules are decided by **`docs/PROFILE_PLAYBOOK.md`**, not by
 you. Read it **in full** before doing anything else. It supersedes `COMPANY_PROFILE_BLUEPRINT.md`,
 `PANE_CATALOG.md` and `OVERVIEW_CONVENTIONS.md` wherever they disagree (playbook §1); use those only
-as technical references for engine data contracts.
+as technical references for engine data contracts. Also read **`docs/PROFILE_DATA_MAP.md`**: it decides
+where every number comes from (Fiscal.ai MCP, filings, Summit MCP, Bloomberg, Massive), its fallback, the
+file it is frozen in and the event that refreshes it (playbook §1).
 
 ## Step 1 — Find where we are
 
@@ -18,7 +20,10 @@ as technical references for engine data contracts.
    Spanish, where things stand (units approved / pending / blocked, the next unit, open questions).
    If the code and the log disagree, say so — do not silently "fix" it.
 3. If it does not exist, this is a start: copy `docs/profiles/_TEMPLATE.md` to
-   `docs/profiles/<TICKER>.md` and begin at Phase 0 (playbook §6). Ask whether this is mode A (new
+   `docs/profiles/<TICKER>.md` and begin at Phase 0 (playbook §6). **Run the whole F0 checklist on your
+   own** (Fiscal, EDGAR, Summit MCP, BBG file) and show the analyst one table — the source of every unit —
+   asking **only the gaps** (no Summit model, < 3 Zacks analysts, Misc competitors / paid industry data /
+   fund letters, share class, an OV-1 cell with no source). (SAB, Dec 4 2026.) Ask whether this is mode A (new
    company) or mode B (restructure) if it is not obvious from the code.
 4. If a unit id or section follows the ticker, jump to that unit — but still respect the
    dependencies in playbook Annex C and tell the analyst if one is not yet approved.
@@ -79,6 +84,12 @@ If the analyst reviews the delivered profile later, log each request as `R<n>` i
   VA-TM, VA-SUB, VA-SENS are built in full. Filings and Bloomberg data live in data files with source + date.
   If a live *market* path is not deployed yet, never seed numbers in the meantime: show
   `<div class="rs-noguide">⚑ Live data pending — <what></div>` and log it under "Conexiones pendientes".
+- **Sources per the data map:** actuals, segments, KPIs, adjusted metrics, Zacks consensus, 13F and insiders
+  come from the Fiscal.ai MCP and are frozen like Summit; footers cite the filing (or Zacks), never "via
+  Fiscal". Never use Fiscal's AI-written company description. Full Fiscal transcripts go to Drive
+  (`calls/<TICKER>/`), not the repo; a new company loads only Fiscal's last 3 quarters. Every refreshed number
+  is diffed by script against its source; only mismatches are checked by hand. Refreshes start when the
+  analyst asks, and then cover every event since the build log's last date (data map §3).
 - For a new company, this playbook wins over `CLAUDE.md`, `/fill-overview` and the older docs.
 - Speak to the analyst in plain language — they are usually not a developer.
 - Commit/push only when asked. **Do not open a PR until the analyst has reviewed locally and asks.**

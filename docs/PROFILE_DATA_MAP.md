@@ -14,7 +14,7 @@ Mientras tanto:
 
 Si los dos se contradicen, manda este.
 
-> **Estado de la revisión con SAB (4 dic 2026):** revisados ✅ §2.1 Identidad · §2.2 Reales · §2.3 Segmentos y KPIs · §2.4 Consenso y guía · §2.5 Summit · §2.6 Mercado · §2.7 Peers · §2.8 Llamadas · §2.9 Gobierno · §2.10 Cadena de suministro · §2.11 Miscellaneous · §3 Eventos · §4 F0. **Revisión terminada.** Siguiente paso: pasar el mapa a `PROFILE_PLAYBOOK.md` y a `/build-profile`.
+> **Estado de la revisión con SAB (4 dic 2026):** revisados ✅ §2.1 Identidad · §2.2 Reales · §2.3 Segmentos y KPIs · §2.4 Consenso y guía · §2.5 Summit · §2.6 Mercado · §2.7 Peers · §2.8 Llamadas · §2.9 Gobierno · §2.10 Cadena de suministro · §2.11 Miscellaneous · §3 Eventos · §4 F0. **Revisión terminada.** Pasado a `PROFILE_PLAYBOOK.md` (§0 regla 10, §1, §6, OV-1, OV-2, §12, MG-OWN, §15b, §20b, Anexos B–D), a `docs/profiles/_TEMPLATE.md` y a `/build-profile` el 4 dic 2026.
 
 **Borrador, 3 dic 2026.** Se basa en:
 - la evaluación de Fiscal.ai (`docs/references/fiscal-ai/MCP_EVALUATION.md`);
@@ -62,7 +62,7 @@ Columnas:
 |---|---|---|---|---|---|---|
 | Ticker, bolsa, moneda, cierre fiscal, 10-K o 20-F | F0, OV-1 | EDGAR, más `company_profile` de Fiscal (bolsa, moneda de cotización y de reporte, CIK, datasets) | Lo que la empresa presenta de verdad; no se adivina por el país | — | módulo `<t>.js` (`STD_FACTS`) | si cambia (rara vez) |
 | **Clase de acción** (empresas con dos clases: GOOGL/GOOG, BRK.A/B…) | F0, OV-1, VA-* | **La clase que tenemos en cartera**, fijada a mano en `STD_FACTS`; si no la tenemos, la más líquida (SAB, 4 dic 2026) | Fiscal contesta con una sola clase (se pidió `NASDAQ_GOOGL` y devolvió GOOG): no se toma la suya | — | `STD_FACTS` | si cambia la posición |
-| Sector, grupo de industria, industria | OV-1 | **GICS de `company_profile` de Fiscal** (SAB, 4 dic 2026) | Es el estándar, el mismo de los índices sectoriales del S&P en Market Analysis. Si no coincide con el sector de la tabla `companies` (Yahoo), en el perfil manda GICS | el sector de la tabla `companies` | `STD_FACTS` | si cambia (rara vez) |
+| Sector, grupo de industria, industria | F0, donde el perfil muestre el sector (OV-1 no tiene celda propia) | **GICS de `company_profile` de Fiscal** (SAB, 4 dic 2026) | Es el estándar, el mismo de los índices sectoriales del S&P en Market Analysis. Si no coincide con el sector de la tabla `companies` (Yahoo), en el perfil manda GICS | el sector de la tabla `companies` | `STD_FACTS` | si cambia (rara vez) |
 | HQ, incorporación, fundación, empleados, dividendo | OV-1 | 10-K: portada, Item 1, Item 5 (PDF vía Fiscal). La ficha de Fiscal no trae estos campos | Es el documento primario y trae fecha | IR | `STD_FACTS` | cada 10-K (empleados) |
 | Descripción, cuadrante, productos, timeline | OV-2, OV-3, OV-5, OV-7 | 10-K Item 1, IR, comunicados. **La descripción de `company_profile` de Fiscal no se usa** (SAB, 4 dic 2026): la escribe su IA, no es primaria y usa tono de broker | Texto parafraseado del primario | prospecto (empresa recién listada) | módulo | cada 10-K o cuando haya un hito |
 | Fecha del último reporte | §3 (eventos) | `earningsFilingDate` de `company_profile` | Avisa que hubo print y que toca el refresco de §3 | calendario de IR | — (no se guarda) | se consulta en cada sesión |
@@ -188,11 +188,11 @@ Cada sub-tab de Misc tiene su propia ficha, y en ella se decide qué datos lleva
 
 | Dato | Unidades | Fuente | Por qué | Si no hay | Archivo | Se actualiza |
 |---|---|---|---|---|---|---|
-| Números de la propia empresa | MS-* | Las filas de arriba (§2.2–§2.10) | Un número significa lo mismo en todo el perfil | — | el del grupo correspondiente | con su grupo |
-| Números de un competidor (p. ej. ASML en TSM, Neto/OXXO en TBBB) | MS-* | Los filings del propio competidor, vía Fiscal | Es el documento primario del competidor | su IR | `<t>-misc-data.js` | **en cada print de nuestra empresa**, con lo que el competidor haya publicado hasta ese día (igual que los peers de §2.7; SAB, 4 dic 2026) |
-| Datos de industria (TrendForce, Counterpoint, IDC…) | MS-* | **Dos caminos, marcados aparte** (SAB, 4 dic 2026): **(a) públicos**, lo que la firma publicó gratis (comunicado, gráfico público) o lo que una empresa cita en su filing o presentación; **(b) pagados**, los que pasa el analista desde una suscripción o un broker | (a) es el camino por defecto. (b) se acepta, pero queda marcado para poder sacarlo si la licencia lo objeta | la unidad muestra solo lo que tiene fuente | `<t>-misc-data.js`, cada dato con `src: 'public'` o `src: 'paid'` | cuando la firma publica uno nuevo, o cuando el analista lo pasa |
-| Dashboards propios del analista que se traen al perfil (TSMC × ASML, SpaceX, ASML deep dive) | MS-* | **Cada número se vuelve a rastrear hasta su documento primario** (vía Fiscal o el filing) antes de traerlo (SAB, 4 dic 2026). Lo que no se puede rastrear va marcado "Our read" o se deja fuera | El dashboard no es una fuente: el perfil cita documentos | — | `<t>-misc-data.js` | con su grupo |
-| **Fund letters: quién está largo y quién corto** | MS-FUNDS (sub-tab de Misc) | `fund_letters` de Fiscal (SAB, 4 dic 2026) | Muestra qué fondos conocidos tienen tesis pública sobre la empresa | se omite la unidad (⏭️) si hay **menos de 3 cartas en los últimos 12 meses** (SAB, 4 dic 2026) | `<t>-funds-data.js` | cada trimestre, cuando salen las cartas |
+| Números de la propia empresa | MISC-* | Las filas de arriba (§2.2–§2.10) | Un número significa lo mismo en todo el perfil | — | el del grupo correspondiente | con su grupo |
+| Números de un competidor (p. ej. ASML en TSM, Neto/OXXO en TBBB) | MISC-* | Los filings del propio competidor, vía Fiscal | Es el documento primario del competidor | su IR | `<t>-misc-data.js` | **en cada print de nuestra empresa**, con lo que el competidor haya publicado hasta ese día (igual que los peers de §2.7; SAB, 4 dic 2026) |
+| Datos de industria (TrendForce, Counterpoint, IDC…) | MISC-* | **Dos caminos, marcados aparte** (SAB, 4 dic 2026): **(a) públicos**, lo que la firma publicó gratis (comunicado, gráfico público) o lo que una empresa cita en su filing o presentación; **(b) pagados**, los que pasa el analista desde una suscripción o un broker | (a) es el camino por defecto. (b) se acepta, pero queda marcado para poder sacarlo si la licencia lo objeta | la unidad muestra solo lo que tiene fuente | `<t>-misc-data.js`, cada dato con `src: 'public'` o `src: 'paid'` | cuando la firma publica uno nuevo, o cuando el analista lo pasa |
+| Dashboards propios del analista que se traen al perfil (TSMC × ASML, SpaceX, ASML deep dive) | MISC-* | **Cada número se vuelve a rastrear hasta su documento primario** (vía Fiscal o el filing) antes de traerlo (SAB, 4 dic 2026). Lo que no se puede rastrear va marcado "Our read" o se deja fuera | El dashboard no es una fuente: el perfil cita documentos | — | `<t>-misc-data.js` | con su grupo |
+| **Fund letters: quién está largo y quién corto** | MISC-funds (sub-tab de Misc) | `fund_letters` de Fiscal (SAB, 4 dic 2026) | Muestra qué fondos conocidos tienen tesis pública sobre la empresa | se omite la unidad (⏭️) si hay **menos de 3 cartas en los últimos 12 meses** (SAB, 4 dic 2026) | `<t>-funds-data.js` | cada trimestre, cuando salen las cartas |
 
 **Formato de la tabla de fund letters.** Una fila por carta:
 - fondo;
@@ -218,7 +218,7 @@ Cada evento dispara una lista fija de archivos que hay que tocar. Así el refres
 | **Proxy (DEF 14A)** | Una vez al año | Consejo, comités, participación, compensación | EDGAR | Claude |
 | **Cambio de ejecutivos** (8-K Item 5.02) | Cuando pasa | MG-TEAM, MG-TRACK | 8-K + página oficial | Claude, con el OK del analista |
 | **13F / HDS** | Cada trimestre (+45 días) | Top holders | **Fiscal 13F** por defecto (se revisa la fecha de cada tenedor); **BBG HDS** si la empresa está en el archivo de BBG (§2.9) | Claude saca el 13F; el analista exporta HDS |
-| **Fund letters** | Cada trimestre (las cartas salen semanas después del cierre) | MS-FUNDS (`<t>-funds-data.js`) | `fund_letters` de Fiscal | Claude |
+| **Fund letters** | Cada trimestre (las cartas salen semanas después del cierre) | MISC-funds (`<t>-funds-data.js`) | `fund_letters` de Fiscal | Claude |
 | **SPLC** | Cada 6 meses | TL-CUS, BL-SPLC | Bloomberg SPLC | El analista exporta |
 | **Lo de mercado** | Siempre | Nada: se lee en vivo | Massive | — |
 
@@ -244,7 +244,7 @@ La lista, grupo por grupo (lo que no hay se marca ⏭️ con su unidad):
 - **Llamadas (§2.8):** ¿hay transcripts en Fiscal? Se cargan **solo los 3 trimestres de Fiscal** (a Drive); una llamada más vieja, solo si una unidad la pide (SAB, 4 dic 2026).
 - **Gobierno (§2.9):** ¿la llave de Fiscal del portal cubre sus insiders (Sync)? Si no, se congelan del MCP en cada print. ¿Presenta Form 4 (no, si es 20-F)? ¿Tenedores: 13F de Fiscal al día por tenedor, o HDS de BBG?
 - **Cadena de suministro (§2.10):** ¿hay SPLC?
-- **Misc (§2.11):** qué competidores entran (y si tienen filings en Fiscal); si hay datos de industria y si son públicos o pagados; cuántas fund letters hay en los últimos 12 meses (**3 o más**: va MS-FUNDS; menos: ⏭️).
+- **Misc (§2.11):** qué competidores entran (y si tienen filings en Fiscal); si hay datos de industria y si son públicos o pagados; cuántas fund letters hay en los últimos 12 meses (**3 o más**: va MISC-funds; menos: ⏭️).
 
 ---
 

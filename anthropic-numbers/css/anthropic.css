@@ -1,0 +1,25 @@
+/* Anthropic numbers — additions on top of portal.css (copied from spacex-deep-dive). Keep it small. */
+
+/* hover definitions: <span class="tip" data-tip="…">term</span> */
+.tip{border-bottom:1px dotted var(--mid);cursor:help;position:relative}
+.tip:hover::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);z-index:60;width:260px;
+  background:var(--navy);color:#fff;font-size:11px;font-weight:400;line-height:1.5;padding:8px 10px;border-radius:7px;
+  white-space:normal;text-transform:none;letter-spacing:0;box-shadow:0 6px 18px rgba(30,39,51,.18)}
+
+/* "what stands out": key + one short line */
+.so{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.so .i{border-left:3px solid var(--c,var(--navy));padding:4px 0 4px 11px}
+.so .k{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--mu)}
+.so .v{font-size:18px;font-weight:800;color:var(--navy);margin:2px 0}
+.so .d{font-size:11.5px;color:var(--mid);line-height:1.45}
+
+/* buttons a period can't show */
+.fb:disabled{color:#C3C9D1;cursor:not-allowed;background:transparent}
+
+/* P&L table */
+table.pl td:first-child{min-width:230px}
+table.pl tr.m td{font-weight:700;color:var(--navy);border-top:1px solid var(--bdr)}
+table.pl tr.o td{color:var(--mu);font-size:11px}
+table.pl tr.o td:first-child{padding-left:22px}
+table.pl tr.h td{background:var(--ice);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--steel)}
+.neg{color:var(--neg)}

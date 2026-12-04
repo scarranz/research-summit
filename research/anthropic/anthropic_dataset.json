@@ -1,0 +1,1414 @@
+{
+ "units": "USD millions",
+ "source": "Anthropic-PBC-424B4.md",
+ "quarters": [
+  "1Q25",
+  "2Q25",
+  "3Q25",
+  "4Q25",
+  "1Q26",
+  "2Q26",
+  "3Q26"
+ ],
+ "annual": [
+  "FY23",
+  "FY24",
+  "FY25",
+  "9M25",
+  "9M26"
+ ],
+ "income_statement_annual": {
+  "revenue": [
+   41,
+   386,
+   4585,
+   2545,
+   33242
+  ],
+  "compute_infra": [
+   433,
+   2522,
+   7326,
+   4381,
+   18808
+  ],
+  "personnel": [
+   95,
+   454,
+   1839,
+   1027,
+   4863
+  ],
+  "bartz": [
+   0,
+   0,
+   1500,
+   1500,
+   0
+  ],
+  "sales_mkt_partner": [
+   2,
+   43,
+   568,
+   322,
+   5529
+  ],
+  "other_opex_admin": [
+   62,
+   347,
+   1412,
+   539,
+   5302
+  ],
+  "total_opex": [
+   592,
+   3366,
+   12645,
+   7769,
+   34502
+  ],
+  "operating_income": [
+   -551,
+   -2980,
+   -8060,
+   -5224,
+   -1260
+  ],
+  "interest_income": [
+   69,
+   106,
+   431,
+   239,
+   2359
+  ],
+  "fv_notes_deriv_safe": [
+   -1045,
+   -5434,
+   -34308,
+   -20107,
+   -94324
+  ],
+  "other_income_net": [
+   -2,
+   0,
+   -8,
+   -3,
+   -10397
+  ],
+  "total_other": [
+   -978,
+   -5328,
+   -33885,
+   -19871,
+   -102362
+  ],
+  "pretax": [
+   -1529,
+   -8308,
+   -41945,
+   -25095,
+   -103622
+  ],
+  "tax": [
+   2,
+   1,
+   20,
+   12,
+   417
+  ],
+  "net_income": [
+   -1531,
+   -8309,
+   -41965,
+   -25107,
+   -104039
+  ],
+  "eps_basic_diluted": [
+   -1.42,
+   -5.43,
+   -23.04,
+   -13.9,
+   -50.1
+  ],
+  "wavg_shares_k": [
+   1076881,
+   1528995,
+   1821085,
+   1806803,
+   2076810
+  ]
+ },
+ "income_statement_quarterly": {
+  "revenue": [
+   376,
+   787,
+   1382,
+   2040,
+   4731,
+   11555,
+   16956
+  ],
+  "compute_infra": [
+   944,
+   1390,
+   2047,
+   2945,
+   3387,
+   5558,
+   9863
+  ],
+  "personnel": [
+   218,
+   320,
+   489,
+   812,
+   1295,
+   1857,
+   1711
+  ],
+  "bartz": [
+   0,
+   0,
+   1500,
+   0,
+   0,
+   0,
+   0
+  ],
+  "sales_mkt_partner": [
+   24,
+   96,
+   202,
+   246,
+   1033,
+   2135,
+   2361
+  ],
+  "other_opex_admin": [
+   125,
+   181,
+   233,
+   873,
+   683,
+   1031,
+   3588
+  ],
+  "total_opex": [
+   1311,
+   1987,
+   4471,
+   4876,
+   6398,
+   10581,
+   17523
+  ],
+  "operating_income": [
+   -935,
+   -1200,
+   -3089,
+   -2836,
+   -1667,
+   974,
+   -567
+  ],
+  "interest_income": [
+   51,
+   64,
+   124,
+   192,
+   349,
+   762,
+   1248
+  ],
+  "fv_notes_deriv_safe": [
+   -5701,
+   -5241,
+   -9165,
+   -14201,
+   -12791,
+   -59597,
+   -21936
+  ],
+  "other_income_net": [
+   0,
+   0,
+   -3,
+   -5,
+   -309,
+   -8448,
+   -1640
+  ],
+  "total_other": [
+   -5650,
+   -5177,
+   -9044,
+   -14014,
+   -12751,
+   -67283,
+   -22328
+  ],
+  "pretax": [
+   -6585,
+   -6377,
+   -12133,
+   -16850,
+   -14418,
+   -66309,
+   -22895
+  ],
+  "tax": [
+   7,
+   0,
+   5,
+   8,
+   21,
+   0,
+   396
+  ],
+  "net_income": [
+   -6592,
+   -6377,
+   -12138,
+   -16858,
+   -14439,
+   -66309,
+   -23291
+  ]
+ },
+ "non_gaap_annual": {
+  "sbc": [
+   29,
+   192,
+   1165,
+   591,
+   3255
+  ],
+  "noncash_charity": [
+   0,
+   0,
+   541,
+   0,
+   2086
+  ],
+  "bartz": [
+   0,
+   0,
+   1500,
+   1500,
+   0
+  ],
+  "adj_operating_income": [
+   -522,
+   -2788,
+   -4854,
+   -3133,
+   4081
+  ],
+  "mtm_fin_instruments": [
+   0,
+   0,
+   3,
+   0,
+   10277
+  ],
+  "tax_effects": [
+   0,
+   0,
+   -7,
+   -2,
+   -312
+  ],
+  "adj_net_income": [
+   -457,
+   -2683,
+   -4455,
+   -2911,
+   5591
+  ]
+ },
+ "non_gaap_quarterly": {
+  "sbc": [
+   105,
+   181,
+   305,
+   574,
+   924,
+   1261,
+   1070
+  ],
+  "noncash_charity": [
+   0,
+   0,
+   0,
+   541,
+   126,
+   0,
+   1960
+  ],
+  "bartz": [
+   0,
+   0,
+   1500,
+   0,
+   0,
+   0,
+   0
+  ],
+  "adj_operating_income": [
+   -830,
+   -1019,
+   -1284,
+   -1721,
+   -617,
+   2235,
+   2463
+  ],
+  "mtm_fin_instruments": [
+   0,
+   0,
+   0,
+   3,
+   288,
+   8432,
+   1557
+  ],
+  "tax_effects": [
+   0,
+   -2,
+   0,
+   -5,
+   -2,
+   -245,
+   -65
+  ],
+  "adj_net_income": [
+   -786,
+   -957,
+   -1168,
+   -1544,
+   -312,
+   2736,
+   3167
+  ]
+ },
+ "functional_opex_annual": {
+  "cost_of_revenue": [
+   26,
+   752,
+   2773,
+   1796,
+   4812
+  ],
+  "r_and_d": [
+   422,
+   2275,
+   6338,
+   3594,
+   19240
+  ],
+  "sales_marketing": [
+   76,
+   163,
+   911,
+   530,
+   6619
+  ],
+  "bartz": [
+   0,
+   0,
+   1500,
+   1500,
+   0
+  ],
+  "g_and_a": [
+   68,
+   176,
+   1123,
+   349,
+   3831
+  ]
+ },
+ "revenue_splits_annual": {
+  "us": [
+   34,
+   263,
+   3362,
+   1810,
+   23470
+  ],
+  "international": [
+   7,
+   123,
+   1223,
+   735,
+   9772
+  ],
+  "consumption": [
+   39,
+   288,
+   3796,
+   2125,
+   26306
+  ],
+  "subscription": [
+   2,
+   98,
+   789,
+   420,
+   6936
+  ],
+  "csp_marketplace_pct": [
+   11,
+   32,
+   47,
+   null,
+   44
+  ]
+ },
+ "balance_sheet_dates": [
+  "Dec-24",
+  "Dec-25",
+  "Jun-26",
+  "Sep-26"
+ ],
+ "balance_sheet": {
+  "cash": [
+   3141,
+   17388,
+   112389,
+   95562
+  ],
+  "st_investments": [
+   0,
+   2889,
+   19262,
+   36283
+  ],
+  "accounts_receivable": [
+   95,
+   909,
+   5833,
+   7892
+  ],
+  "prepaid_other_ca": [
+   2076,
+   2560,
+   496,
+   1283
+  ],
+  "total_current_assets": [
+   5312,
+   23746,
+   137980,
+   141020
+  ],
+  "restricted_cash": [
+   13,
+   13,
+   2529,
+   2540
+  ],
+  "ppe_net": [
+   19,
+   146,
+   1187,
+   3061
+  ],
+  "op_lease_rou": [
+   35,
+   126,
+   1157,
+   2839
+  ],
+  "goodwill": [
+   0,
+   154,
+   576,
+   595
+  ],
+  "other_assets_nc": [
+   2373,
+   476,
+   3929,
+   4265
+  ],
+  "total_assets": [
+   7752,
+   24661,
+   147358,
+   154320
+  ],
+  "ap_accrued_other_cl": [
+   333,
+   2511,
+   5422,
+   9426
+  ],
+  "op_lease_liab_cur": [
+   13,
+   37,
+   148,
+   274
+  ],
+  "deferred_revenue": [
+   28,
+   269,
+   1650,
+   1971
+  ],
+  "total_current_liab": [
+   374,
+   2817,
+   7220,
+   11671
+  ],
+  "op_lease_liab_nc": [
+   39,
+   80,
+   931,
+   2536
+  ],
+  "convertible_notes_fv": [
+   14116,
+   41677,
+   108566,
+   130502
+  ],
+  "other_nc_liab": [
+   150,
+   823,
+   750,
+   1974
+  ],
+  "total_liabilities": [
+   14679,
+   45397,
+   117467,
+   146683
+  ],
+  "redeemable_preferred": [
+   2874,
+   29769,
+   157510,
+   157510
+  ],
+  "apic": [
+   239,
+   1644,
+   null,
+   6481
+  ],
+  "aoci": [
+   0,
+   5,
+   null,
+   -161
+  ],
+  "accumulated_deficit": [
+   -10040,
+   -52154,
+   -132902,
+   -156193
+  ],
+  "total_equity": [
+   -9801,
+   -50505,
+   -127619,
+   -149873
+  ]
+ },
+ "balance_sheet_detail": {
+  "ppe_servers_network": [
+   0,
+   34,
+   null,
+   2216
+  ],
+  "ppe_cip": [
+   4,
+   63,
+   null,
+   877
+  ],
+  "csp_payables": [
+   302,
+   947,
+   null,
+   4231
+  ],
+  "accrued_legal": [
+   2,
+   775,
+   null,
+   552
+  ],
+  "accrued_taxes": [
+   14,
+   82,
+   null,
+   907
+  ],
+  "donation_matching_liab": [
+   0,
+   541,
+   null,
+   1960
+  ],
+  "prepaid_current": [
+   2073,
+   2537,
+   null,
+   790
+  ],
+  "prepaid_noncurrent": [
+   2364,
+   104,
+   null,
+   684
+  ],
+  "finance_lease_liab_total": [
+   null,
+   null,
+   null,
+   1674
+  ],
+  "convertible_principal_outstanding": [
+   null,
+   null,
+   null,
+   6203
+  ]
+ },
+ "pro_forma_sep26": {
+  "cash_sti": [
+   131845,
+   131845,
+   232351
+  ],
+  "total_liabilities": [
+   146683,
+   130204,
+   125913
+  ],
+  "total_equity": [
+   -149873,
+   24116,
+   128887
+  ],
+  "convertible_notes": [
+   130502,
+   109742,
+   109742
+  ],
+  "redeemable_preferred": [
+   157510,
+   0,
+   0
+  ],
+  "cols": [
+   "Actual",
+   "Pro forma",
+   "PF as adjusted"
+  ]
+ },
+ "cash_flow_periods": [
+  "FY23",
+  "FY24",
+  "FY25",
+  "9M25",
+  "9M26"
+ ],
+ "cash_flow": {
+  "net_income": [
+   -1531,
+   -8309,
+   -41965,
+   -25107,
+   -104039
+  ],
+  "sbc": [
+   29,
+   192,
+   1158,
+   584,
+   3255
+  ],
+  "d_and_a": [
+   3,
+   21,
+   40,
+   24,
+   250
+  ],
+  "fv_notes_deriv_safe": [
+   1045,
+   5434,
+   34308,
+   20107,
+   94324
+  ],
+  "donation_matching": [
+   0,
+   0,
+   541,
+   0,
+   2086
+  ],
+  "fv_other_fin_instr": [
+   0,
+   0,
+   0,
+   0,
+   10277
+  ],
+  "other_noncash": [
+   0,
+   7,
+   11,
+   4,
+   -11
+  ],
+  "chg_ar": [
+   -10,
+   -90,
+   -834,
+   -500,
+   -7076
+  ],
+  "chg_prepaid_other": [
+   -1253,
+   -3190,
+   1771,
+   779,
+   1435
+  ],
+  "chg_ap_accrued": [
+   84,
+   222,
+   2079,
+   1867,
+   4377
+  ],
+  "chg_lease_liab": [
+   -1,
+   0,
+   13,
+   24,
+   -11
+  ],
+  "chg_deferred_rev": [
+   7,
+   21,
+   241,
+   194,
+   1702
+  ],
+  "cfo": [
+   -1627,
+   -5692,
+   -2637,
+   -2024,
+   6569
+  ],
+  "capex": [
+   -2,
+   -15,
+   -131,
+   -111,
+   -925
+  ],
+  "lease_prepayments": [
+   0,
+   0,
+   -54,
+   -51,
+   -1955
+  ],
+  "sti_purchases": [
+   0,
+   0,
+   -3082,
+   -1831,
+   -40318
+  ],
+  "sti_sales_maturities": [
+   0,
+   0,
+   213,
+   9,
+   6900
+  ],
+  "other_investing": [
+   0,
+   -7,
+   -23,
+   -23,
+   -248
+  ],
+  "cfi": [
+   -2,
+   -22,
+   -3077,
+   -2007,
+   -36546
+  ],
+  "preferred_issuance": [
+   445,
+   1188,
+   16548,
+   16548,
+   110432
+  ],
+  "finance_lease_principal": [
+   0,
+   0,
+   0,
+   0,
+   -88
+  ],
+  "conv_notes_issued_cash": [
+   1750,
+   6050,
+   3450,
+   2050,
+   0
+  ],
+  "common_issuance": [
+   3,
+   10,
+   111,
+   59,
+   407
+  ],
+  "buybacks": [
+   0,
+   0,
+   -149,
+   -149,
+   0
+  ],
+  "safes_issued": [
+   122,
+   0,
+   0,
+   0,
+   0
+  ],
+  "deferred_offering_costs": [
+   0,
+   0,
+   0,
+   0,
+   -16
+  ],
+  "cff": [
+   2320,
+   7248,
+   19960,
+   18508,
+   110735
+  ],
+  "fx": [
+   0,
+   0,
+   1,
+   1,
+   -7
+  ],
+  "net_change_cash": [
+   691,
+   1534,
+   14247,
+   14478,
+   80751
+  ],
+  "cash_end_incl_restricted": [
+   1620,
+   3154,
+   17401,
+   17632,
+   98152
+  ]
+ },
+ "cash_flow_4Q25_derived": {
+  "net_income": -16858,
+  "sbc": 574,
+  "d_and_a": 16,
+  "fv_notes_deriv_safe": 14201,
+  "donation_matching": 541,
+  "fv_other_fin_instr": 0,
+  "other_noncash": 7,
+  "chg_ar": -334,
+  "chg_prepaid_other": 992,
+  "chg_ap_accrued": 212,
+  "chg_lease_liab": -11,
+  "chg_deferred_rev": 47,
+  "cfo": -613,
+  "capex": -20,
+  "lease_prepayments": -3,
+  "sti_purchases": -1251,
+  "sti_sales_maturities": 204,
+  "other_investing": 0,
+  "cfi": -1070,
+  "preferred_issuance": 0,
+  "finance_lease_principal": 0,
+  "conv_notes_issued_cash": 1400,
+  "common_issuance": 52,
+  "buybacks": 0,
+  "safes_issued": 0,
+  "deferred_offering_costs": 0,
+  "cff": 1452,
+  "fx": 0,
+  "net_change_cash": -231
+ },
+ "cash_flow_6M_pending": {
+  "6M25 (S1_6M)": null,
+  "6M26 (S1_6M)": null
+ },
+ "kpis": {
+  "customers_100k_ttm": {
+   "Mar-25": 400,
+   "Sep-25": 950,
+   "Sep-26": 11900
+  },
+  "customers_1m_ttm_sep26": 1900,
+  "customers_10m_ttm_sep26": 250,
+  "nrr_sep26_pct": 900,
+  "rpo_sep26": 13800,
+  "rpo_12m_pct": 75,
+  "headcount": {
+   "Dec-24": 940,
+   "Sep-26": 5300
+  },
+  "ttm_rev_per_employee_musd": {
+   "Sep-25": 1.4,
+   "Sep-26": 6.6
+  },
+  "top5_customer_rev_pct_9M26": 25,
+  "rev_outside_top5_pct": {
+   "1Q26": 64,
+   "3Q26": 79
+  },
+  "policy_violating_rev_pct_9M26": [
+   5,
+   7
+  ],
+  "price_cut_impact": {
+   "4Q25": -70,
+   "3Q26": -600
+  },
+  "short_term_compute": {
+   "9M26": 6500,
+   "3Q26": 5000
+  },
+  "unrecognized_sbc_rsu": 24100,
+  "unrecognized_sbc_other": 2100,
+  "rsu_settlement_sbc_at_ipo": 14700,
+  "rsu_tax_withholding_cash": 4300
+ },
+ "commitments": {
+  "table_by_year": {
+   "years": [
+    "2026",
+    "2027",
+    "2028",
+    "2029",
+    "2030",
+    "Thereafter",
+    "Total"
+   ],
+   "operating_leases": [
+    57,
+    303,
+    462,
+    445,
+    466,
+    2491,
+    4224
+   ],
+   "finance_leases": [
+    121,
+    438,
+    422,
+    406,
+    390,
+    173,
+    1950
+   ],
+   "purchase_commitments": [
+    5053,
+    28424,
+    43473,
+    46901,
+    44214,
+    145754,
+    313819
+   ],
+   "total": [
+    5231,
+    29165,
+    44357,
+    47752,
+    45070,
+    148418,
+    319993
+   ]
+  },
+  "short_term_commitments": 17400,
+  "leases_not_commenced": 451200,
+  "post_sep30_commitments": 105700,
+  "post_sep30_short_term": 6600,
+  "aggregate_total": 900900,
+  "unfixed_dollar_range": [
+   150000,
+   175000
+  ],
+  "terminable_or_contingent": 186200,
+  "due_next_12m": 70700,
+  "counterparties": {
+   "Google CSP": 121300,
+   "Google TPU add'l (unfixed)": [
+    125000,
+    150000
+   ],
+   "Amazon": 110000,
+   "SpaceXAI (up to)": 120500,
+   "Microsoft (min)": 47200,
+   "Nscale (up to)": 44600,
+   "Lambda": 41300,
+   "Broadcom leases (rent ex-int)": 161200,
+   "AMD (unfixed, >)": 20000
+  }
+ },
+ "capital": {
+  "ipo_price": 83.0,
+  "ipo_primary_shares": 956351354,
+  "private_placement_shares": 313253007,
+  "shares_post_ipo_classA_N_approx": 13222000000,
+  "net_proceeds": 104800,
+  "net_proceeds_with_greenshoe": 117000,
+  "liquidity_sep26": {
+   "cash": 95562,
+   "sti": 36283,
+   "revolver_avail": 14800
+  },
+  "npa_capacity": {
+   "Google 2026": 20000,
+   "Amazon 2026": 15000,
+   "Broadcom IP 2026": 42000
+  }
+ },
+ "shares": {
+  "outstanding_A": 7583103996,
+  "outstanding_N_ex_pbf": 4789697318,
+  "of_which_ipo_primary": 956351354,
+  "of_which_private_placement": 313253007,
+  "public_benefit_fund": 846840960,
+  "amazon_rollover_notes": 1547676309,
+  "donation_matching": 581433147,
+  "options_net_tsm": 1712133811,
+  "rsus": 1073701297,
+  "acquisitions": 3001035,
+  "fully_diluted_total": 18137587873,
+  "donation_reserve_total": 933700000,
+  "options_wtd_strike": 2.91,
+  "rsu_settlement_net_shares": 49754965,
+  "rsu_settlement_withheld": 51578975,
+  "pbf_step_pct": 2,
+  "pbf_step_price_gain_pct": 50
+ },
+ "partners": [
+  {
+   "name": "Google",
+   "compute": 121300,
+   "basis": "min, Apr-26\u2013Jul-33 (L4121 p.191)",
+   "unfixed": [
+    125000,
+    150000
+   ],
+   "funding": "NPA $20.0B \u2192 $10.0B after $10.0B private placement (L4028 p.188)",
+   "sells": "Gemini Enterprise Agent Platform (L4881 p.226)"
+  },
+  {
+   "name": "Amazon",
+   "compute": 110000,
+   "basis": "min, May-26\u2013Apr-36 (L4123 p.191)",
+   "unfixed": null,
+   "funding": "Notes $6.2B principal \u2192 ~1.84B shares (L3872 p.184); NPA $15.0B left (L10183 p.404)",
+   "sells": "Amazon Bedrock (L4881 p.226)"
+  },
+  {
+   "name": "Broadcom",
+   "compute": 161200,
+   "basis": "TPU equipment rent ex-interest, finance leases (L4139 p.192)",
+   "unfixed": null,
+   "funding": "NPA up to $42.0B of 9% PIK notes, only to pay that rent (L10191 p.404); private placement (L35 p.1)",
+   "sells": null
+  },
+  {
+   "name": "SpaceXAI",
+   "compute": 120500,
+   "basis": "up to, into 2029; ~$3.1B/month; cancellable on 90 days after Jan/Mar-27 (L4125 p.191)",
+   "unfixed": null,
+   "funding": null,
+   "sells": null
+  },
+  {
+   "name": "Microsoft",
+   "compute": 47200,
+   "basis": "min ($49.2B max), Nov-26\u2013Jun-33 (L4117 p.190)",
+   "unfixed": null,
+   "funding": "Private placement (L35 p.1)",
+   "sells": "Microsoft Foundry (L4881 p.226)"
+  },
+  {
+   "name": "Nscale",
+   "compute": 44600,
+   "basis": "up to, into 2033; pays as delivered (L4129 p.191)",
+   "unfixed": null,
+   "funding": null,
+   "sells": null
+  },
+  {
+   "name": "Lambda",
+   "compute": 41300,
+   "basis": "into 2034; $34.9B of it currently terminable (L4133 p.192)",
+   "unfixed": null,
+   "funding": null,
+   "sells": null
+  },
+  {
+   "name": "AMD",
+   "compute": null,
+   "basis": "no fixed $; >$20.0B if fully procured (L4127 p.191)",
+   "unfixed": [
+    20000,
+    null
+   ],
+   "funding": "Must buy up to $5.0B of stock at our election (purchased put, L9526 p.392); private placement (L35 p.1)",
+   "sells": null
+  },
+  {
+   "name": "NVIDIA",
+   "compute": null,
+   "basis": "GPUs behind SpaceXAI, Nscale, Lambda (L4125\u20134133)",
+   "unfixed": null,
+   "funding": "Private placement (L35 p.1)",
+   "sells": null
+  }
+ ],
+ "private_placement": {
+  "total": 26000,
+  "google": 10000,
+  "buyers": [
+   "AMD",
+   "Broadcom",
+   "Google",
+   "Micron",
+   "Microsoft",
+   "NVIDIA",
+   "TSMC"
+  ]
+ },
+ "functional_6M": {
+  "periods": [
+   "6M25",
+   "6M26"
+  ],
+  "cost_of_revenue": [
+   1019,
+   2380
+  ],
+  "r_and_d": [
+   1850,
+   9741
+  ],
+  "sales_marketing": [
+   239,
+   3808
+  ],
+  "bartz": [
+   0,
+   0
+  ],
+  "g_and_a": [
+   190,
+   1050
+  ]
+ },
+ "functional_periods": [
+  "1H25",
+  "3Q25",
+  "4Q25",
+  "1H26",
+  "3Q26"
+ ],
+ "functional_quarterly": {
+  "cost_of_revenue": [
+   1019,
+   777,
+   977,
+   2380,
+   2432
+  ],
+  "r_and_d": [
+   1850,
+   1744,
+   2744,
+   9741,
+   9499
+  ],
+  "sales_marketing": [
+   239,
+   291,
+   381,
+   3808,
+   2811
+  ],
+  "bartz": [
+   0,
+   1500,
+   0,
+   0,
+   0
+  ],
+  "g_and_a": [
+   190,
+   159,
+   774,
+   1050,
+   2781
+  ]
+ },
+ "derived_quarterly": {
+  "qoq_growth_pct": [
+   null,
+   109.3,
+   75.6,
+   47.6,
+   131.9,
+   144.2,
+   46.7
+  ],
+  "yoy_growth_pct": [
+   null,
+   null,
+   null,
+   null,
+   1158.2,
+   1368.2,
+   1126.9
+  ],
+  "annualized_run_rate": [
+   1504,
+   3148,
+   5528,
+   8160,
+   18924,
+   46220,
+   67824
+  ],
+  "compute_pct_rev": [
+   251.1,
+   176.6,
+   148.1,
+   144.4,
+   71.6,
+   48.1,
+   58.2
+  ],
+  "rev_per_compute_usd": [
+   0.4,
+   0.57,
+   0.68,
+   0.69,
+   1.4,
+   2.08,
+   1.72
+  ],
+  "op_margin_pct": [
+   -248.7,
+   -152.5,
+   -223.5,
+   -139.0,
+   -35.2,
+   8.4,
+   -3.3
+  ],
+  "adj_op_margin_pct": [
+   -220.7,
+   -129.5,
+   -92.9,
+   -84.4,
+   -13.0,
+   19.3,
+   14.5
+  ],
+  "sbc_pct_rev": [
+   27.9,
+   23.0,
+   22.1,
+   28.1,
+   19.5,
+   10.9,
+   6.3
+  ],
+  "ttm_revenue": [
+   null,
+   null,
+   null,
+   4585,
+   8940,
+   19708,
+   35282
+  ]
+ },
+ "derived_annual": {
+  "gross_margin_func_pct": [
+   36.6,
+   -94.8,
+   39.5,
+   29.4,
+   85.5
+  ],
+  "rnd_pct_rev": [
+   1029.3,
+   589.4,
+   138.2,
+   141.2,
+   57.9
+  ],
+  "fcf_simple": [
+   -1629,
+   -5707,
+   -2822,
+   -2186,
+   3601
+  ]
+ },
+ "bs_walk_3Q26": {
+  "cash": -16827,
+  "st_investments": 17021,
+  "accounts_receivable": 2059,
+  "prepaid_other_ca": 787,
+  "total_current_assets": 3040,
+  "restricted_cash": 11,
+  "ppe_net": 1874,
+  "op_lease_rou": 1682,
+  "goodwill": 19,
+  "other_assets_nc": 336,
+  "total_assets": 6962,
+  "ap_accrued_other_cl": 4004,
+  "op_lease_liab_cur": 126,
+  "deferred_revenue": 321,
+  "total_current_liab": 4451,
+  "op_lease_liab_nc": 1605,
+  "convertible_notes_fv": 21936,
+  "other_nc_liab": 1224,
+  "total_liabilities": 29216,
+  "redeemable_preferred": 0,
+  "accumulated_deficit": -23291,
+  "total_equity": -22254
+ },
+ "jun26_apic_plus_aoci": 5283
+}

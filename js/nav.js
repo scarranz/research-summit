@@ -17,6 +17,7 @@ const TAB_MAP = {
   'betas': 'betas',
   'derivatives': 'der',
   'spacex': 'spx',
+  'anthropic': 'anth',
 };
 
 const TAB_TITLES = {
@@ -31,6 +32,7 @@ const TAB_TITLES = {
   'betas': 'Betas',
   'der': 'Derivatives',
   'spx': 'SpaceX',
+  'anth': 'Anthropic',
 };
 
 export function registerPageLoader(page, loader) {

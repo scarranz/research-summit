@@ -21,6 +21,12 @@ ninguna otra pestaña (§15b).
 > se han desviado del código. La guía cita **nombres de función**, no números de línea (se mueven con
 > cada PR); donde aparece un número, va con `~` y es solo orientativo.
 >
+> **Actualizada el 4 dic 2026 con el mapa de datos** (`docs/PROFILE_DATA_MAP.md`, revisado con SAB grupo por
+> grupo, 3–4 dic 2026): de qué fuente sale cada dato, qué hacer si no está, dónde se guarda y cuándo se actualiza.
+> Cambia F0 (§6: Claude lo llena solo y el analista ve solo los huecos), OV-1/OV-2, las llamadas (solo los 3
+> trimestres de Fiscal), MG-OWN (13F de Fiscal; insiders congelados si la llave del portal no los cubre), Misc
+> (`MISC-funds`, datos de industria públicos o pagados), la rutina de cada print (§12) y los Anexos B–D.
+>
 > **Actualizada el 3 nov 2026:** §12 EV-SET / EV-POST con el Setup y Post-Results de TBBB (DOAA351): una lista down the
 > income statement, una nota por línea, líneas en % puntuadas en puntos y la regla exacta de citas.
 >
@@ -117,8 +123,10 @@ Estas diez reglas no se rompen nunca. Si una tarea parece exigir romper una, se 
       el snapshot y "frozen on purpose, not live". Se refresca volviendo a sacarlo cuando el modelo
       tiene un submit nuevo. **No habrá conexión en vivo a Summit** (decisión SAB, 2026-10-15: no era
       eficiente montar el MCP en vivo) — nada espera a `get-summit-data`.
-    - **También en archivo, con fuente y fecha:** lo de los filings (10-K/10-Q/8-K/20-F/6-K/proxy) y lo
-      de Bloomberg (`BBG_CONSENSUS.txt`, exports SPLC), porque no hay conexión directa.
+    - **También en archivo, con fuente y fecha:** lo de los filings (10-K/10-Q/8-K/20-F/6-K/proxy), lo
+      de Bloomberg (`BBG_CONSENSUS.txt`, exports SPLC) y lo que Claude saca del **MCP de Fiscal.ai**
+      (reales, segmentos, KPIs, consenso Zacks, 13F, insiders), porque no hay conexión directa. De qué
+      fuente sale cada dato lo decide `docs/PROFILE_DATA_MAP.md` (§1).
     - **Si un dato en vivo de mercado todavía no tiene camino** (función sin desplegar): **no** se
       siembra "mientras tanto". La parte que falta muestra **"⚑ Live data pending — <qué falta>"**;
       si la unidad depende por completo de ese dato, queda ⛔ y no se publica (regla 5). Detalle en §20b.
@@ -129,6 +137,7 @@ Estas diez reglas no se rompen nunca. Si una tarea parece exigir romper una, se 
 | Para | Manda |
 |---|---|
 | El **proceso** (orden, compuertas, bitácora) y las **reglas de contenido** de cada unidad | **Esta guía** |
+| **De qué fuente sale cada dato**, su respaldo, dónde se guarda y cuándo se actualiza | `docs/PROFILE_DATA_MAP.md` (el Anexo B es su resumen) |
 | El **detalle técnico** de un motor (contrato de datos campo por campo) | `RESULTS_CONVENTIONS.md` (Results/Estimates), `PANE_CATALOG.md` §1 (segments), `CHART_ENGINE_REFERENCE.md` (charts) |
 | La forma final de algo que esta guía no cubre | **AMZN tal como se ve en pantalla** (abrir AMZN en el portal local y leer el DOM), no los docs |
 | Un defecto de AMZN listado en el **Anexo A** | **Esta guía**: el defecto no se copia |
@@ -364,20 +373,27 @@ analista** · **Si falta el dato** · **No copiar de AMZN** · **Verificación**
 
 ### 6.1 Qué se revisa (Claude lo hace solo, sin construir nada)
 
+La lista sigue el mapa de datos (`docs/PROFILE_DATA_MAP.md` §4). **Claude la recorre completa sin preguntar**
+y solo lleva al analista los huecos (§6.2). (SAB, 4 dic 2026.)
+
 | # | Pregunta | Cómo se verifica |
 |---|---|---|
 | 1 | ¿La empresa existe en la tabla `companies`? | Abrir el portal → Companies. Si no, el analista la agrega con "Add Company" (no Claude por SQL) |
 | 2 | ¿Qué forma presenta: 10-K o 20-F? Último número de acceso | EDGAR (no se infiere del país) |
 | 3 | ¿Existe modelo Summit DCF? ¿Cuántos snapshots? **¿Último periodo real de cada uno?** Si existe → unidad F0-SM (§6.3) | MCP Summit: `search_ticker`, `list_dcf_models`, `list_snapshots`; el nombre del snapshot no dice qué trae |
-| 4 | ¿Está el ticker en el consenso de Bloomberg? ¿Cuántos snapshots y de qué fecha el último? | `<letra>:\My Drive\Summit\Docs\0\BBG_CONSENSUS.txt` (archivo) + `Consensus_Portal.xlsm` (hoja `CONSENSUS`, la viva) — fuera del repo; es la unidad de Drive del equipo, la letra cambia por máquina. `py scripts/consensus/inspect_matrix.py <TK>` lo lista (§9.1). Al 17 sep 2026: AMZN, GOOGL, LYFT, META, NVDA, UBER (30 c/u), SN, SPOT, TBBB (10 c/u). **Si no está** (caso DHR), no hay consenso, ni `estMatrix`, ni export de Bottom Line: anotarlo y pedirle al analista que lo agregue al workbook antes de EV-RES-DATA |
+| 4 | ¿Hay consenso? **Zacks vía Fiscal es el de por defecto**; BBG da el detalle si el ticker está en su archivo | MCP de Fiscal `company_analyst_estimates`: qué métricas y **cuántos analistas**. **Con menos de 3 analistas** se marca como hueco y se le pide al analista el export de BBG; mientras tanto Zacks se muestra con "n = X analysts" en el pie (SAB, 4 dic 2026). BBG: `<letra>:\My Drive\Summit\Docs\0\BBG_CONSENSUS.txt` + `Consensus_Portal.xlsm` (hoja `CONSENSUS`), fuera del repo; `py scripts/consensus/inspect_matrix.py <TK>` lo lista (§9.1). Si se necesita consenso de KPIs, segmentos o métricas que Zacks no trae, se le pide al analista agregar la empresa al workbook antes de EV-RES-DATA |
 | 5 | ¿Hay historia de precio, acciones y deuda en vivo? (Historic Multiple, §14) | `get-market-history` desplegada (hoy da 404 si no). Los múltiplos congelados de BBG que usó SN **ya no se aceptan** (regla 10) |
 | 6 | ¿La empresa es "sujeto" en un export SPLC (clientes / proveedores)? | `nvidia-map-reference/`, `robotics-research/`, exports en Drive |
-| 7 | ¿Hay transcripciones de llamadas? ¿Cuáles trimestres? | `docs/calls/<TICKER>*.md`; MCP Quartr (`list_events`, `read_transcript`) |
-| 8 | ¿Está en el plan de Fiscal.ai (tabla de ejecutivos e insiders)? | Pillars ▸ Management de la empresa en el portal |
+| 7 | ¿Hay transcripciones de llamadas? ¿Cuáles trimestres? | MCP de Fiscal `company_ir_events` + `company_ir_events_transcript`. Se cargan **solo los 3 trimestres que trae Fiscal**, y el texto completo va a Drive (`calls/<TICKER>/`), no al repo (licencia). Una llamada más vieja se baja del PDF oficial de IR solo si una unidad la pide (SAB, 4 dic 2026). Quartr no se conecta |
+| 7b | ¿Qué trae Fiscal de la empresa? (reales, segmentos, KPIs, ajustados, guía) | MCP de Fiscal: `company_profile` (`availableDatasets`, monedas), `company_segments_and_kpis` (cuántos KPIs y desde cuándo), `company_adjusted_metrics`, `company_estimates` (solo celdas `source: "guidance"`). De dónde sale cada dato: el mapa de datos |
+| 7c | Identidad: clasificación GICS; ¿tiene dos clases de acción? | `company_profile` de Fiscal (sector, grupo de industria, industria). Si tiene dos clases, el perfil usa **la que tenemos en cartera** (si no tenemos, la más líquida) y se fija a mano: Fiscal contesta con una sola (pide GOOGL, devuelve GOOG). La descripción de Fiscal **no se usa** (la escribe su IA) |
+| 8 | ¿La llave de Fiscal.ai del **portal** cubre sus insiders? | Pillars ▸ Management de la empresa en el portal (Sync). Es otra llave que la del MCP: hoy plan gratuito (prueba 3 dic 2026: AMZN, GOOGL y META sí; LYFT, SOFI, SN, SPOT y TPL no). Si no la cubre, **en cada print se congelan del MCP** las compras y ventas de los últimos 12 meses (MG-OWN). Emisor 20-F: no hay Form 4 |
+| 8b | ¿Tenedores institucionales? | **13F de Fiscal** por defecto, revisando la fecha de cada tenedor (alguno se queda atrás: Pershing en 1Q26); **BBG HDS** si la empresa está en el archivo de BBG |
 | 9 | ¿Massive devuelve precio y market cap? | `liveQuote(ticker)` en la vista previa |
 | 9b | ¿El MCP ya trae la valuación del modelo (múltiplo objetivo, precio objetivo) y el último submit del workbook? | `get_valuation_history` (§6.3) y `list_snapshots`; comparar contra la hoja Output del workbook. Summit **no** va en vivo: se congela en archivo (regla 10, §20b) |
 | 10 | ¿Hay fotos de ejecutivos e imágenes de productos? | `img/leadership/`, `img/products/` (opcional; si no, iniciales / emoji) |
 | 11 | Año fiscal: ¿cierra en diciembre? Moneda de reporte | 10-K. **Si no es calendario o no es USD, se anota**: varios componentes asumen año calendario (§14) y USD |
+| 11b | Misc: ¿qué competidores, qué datos de industria, cuántas fund letters? | Competidores: ¿tienen filings en Fiscal? Industria: ¿hay datos de una firma con nombre, públicos o pagados (se marcan aparte)? Fund letters: `fund_letters` de Fiscal en los últimos 12 meses — **3 o más**: se propone `MISC-funds`; menos: ⏭️ (§15b) |
 | 12 | Modo B: ¿qué contenido existe hoy? | §4.2 B1 |
 
 ### 6.2 Qué entrega (tabla en la bitácora)
@@ -386,15 +402,23 @@ analista** · **Si falta el dato** · **No copiar de AMZN** · **Verificación**
 |---|---|---|---|---|
 | Filing anual | 10-K FY2025, acc. … | | Overview, Top Line, textos verbatim | todo |
 | Summit DCF | sí, 7 snapshots, último real 2Q26 | | el mapa F0-SM; y, congelado en archivo, la serie Summit en Results/Top Line/Bottom Line/Setup, Estimates, Target Multiple y Sensitivity | Estimates, Target Multiple, Sensitivity (⏭️) |
-| BBG_CONSENSUS | sí, 10 snapshots | | consenso en Results, Earnings Setup, Bottom Line, Historic Multiple | Bottom Line forward, Setup grid |
+| Consenso | Zacks: sí, 9–12 analistas · BBG: sí, 10 snapshots | | consenso en Results, Earnings Setup, Bottom Line, Historic Multiple (Zacks por defecto, BBG para el detalle) | con menos de 3 analistas en Zacks y sin BBG: se pide el export |
+| Fiscal.ai (MCP) | sí, 4 datasets, 23 KPIs desde 2019, Zacks sí | | reales, segmentos, KPIs, ajustados, transcripts recientes, peers y competidores (Anexo B.1) | se capturan a mano del filing (más lento, mismo número) |
 | … | | | | |
+
+Agrega a la bitácora una columna o nota **"de dónde sale"** por bloque, con el camino del Anexo B.1 (p. ej.
+"actuals: Fiscal estandarizado, cuadrado vs 10-Q; consenso: BBG; Summit: MCP 2026-10-29"). Así el inventario dice
+desde el inicio de qué fuente sale cada cosa.
 
 Y una **escalera de capacidades** concreta para esta empresa (qué sub-tabs podrá tener y cuáles no),
 derivada de §9.3 y de las fichas. Ejemplo: "DHR no tiene modelo Summit → Estimates, Target Multiple y
 Sensitivity no se pueden construir; Results sí (actuals + consenso)".
 
-**Compuerta F0:** el analista confirma el inventario y el alcance. Esto fija qué unidades quedan ⏭️
-desde el principio (con su razón) — así el tablero nunca promete algo imposible.
+**Compuerta F0 (SAB, 4 dic 2026):** Claude muestra **una sola tabla** — qué fuente usará cada unidad — y
+pregunta **solo los huecos**: sin modelo Summit, consenso flaco (< 3 analistas), competidores de Misc, datos de
+industria pagados, fund letters, una celda de OV-1 sin dato, clase de acción. Lo que sigue la regla del mapa
+no se pregunta. Con eso el analista confirma el alcance, y quedan fijadas desde el principio las unidades ⏭️
+(con su razón) — así el tablero nunca promete algo imposible.
 
 ### 6.3 Mapa de métricas Summit (unidad `F0-SM`)
 
@@ -766,7 +790,7 @@ acentos `--steel`, divisores y ejes en grises (`SUMMIT_MUTE`). En concreto:
 
 | # | Etiqueta | Formato | Fuente |
 |---|---|---|---|
-| 1 | Listing | `NASDAQ: AMZN` | EDGAR / bolsa |
+| 1 | Listing | `NASDAQ: AMZN` — si hay dos clases de acción, **la que tenemos en cartera** (si no, la más líquida), fijada a mano (F0 #7c) | EDGAR / bolsa |
 | 2 | HQ | `Ciudad, Estado, País` | 10-K portada |
 | 3 | Incorporated | `Delaware, USA` | 10-K portada |
 | 4 | SEC filer | `Domestic (10-K/10-Q/8-K)` o `Foreign (20-F/6-K)` | **EDGAR** — lo que de verdad presenta |
@@ -795,7 +819,8 @@ acentos `--steel`, divisores y ejes en grises (`SUMMIT_MUTE`). En concreto:
   más abajo, no se gasta aquí.
 - **Tono:** neutral. Prohibido: "disciplined", "industry-leading", "best-in-class",
   "mission-critical", "world-class", y cualquier tesis de inversión.
-- **Fuente:** 10-K Item 1 / IR, parafraseado.
+- **Fuente:** 10-K Item 1 / IR, parafraseado. **Nunca** la descripción de `company_profile` de Fiscal: la
+  escribe su IA, no es un documento primario y usa tono de broker (SAB, 4 dic 2026).
 - **No copiar de AMZN:** su lede repite los tipos de cliente del cuadrante ("consumers, third-party
   sellers, enterprises…"). En una empresa nueva, no.
 
@@ -889,8 +914,9 @@ acentos `--steel`, divisores y ejes en grises (`SUMMIT_MUTE`). En concreto:
   VA-PEERS). El múltiplo y el tamaño se calculan en el navegador con `liveQuote(tk)` (`js/api.js`, ya
   devuelve `{price, marketCap, ev, netDebt, shares}`): **P/E = price ÷ EPS; EV/EBITDA = ev ÷ EBITDA**.
   - **Trailing** = último año/LTM reportado, del filing **del propio peer** (10-K / 20-F).
-  - **Forward** = consenso BBG solo si el peer está en `BBG_CONSENSUS.txt` / `Consensus_Portal.xlsm`;
-    si no, ese peer va solo con trailing y su chip lo dice ("trailing only — no Street file").
+  - **Forward** = consenso BBG si el peer está en `BBG_CONSENSUS.txt` / `Consensus_Portal.xlsm`; si no,
+    **Zacks vía Fiscal** (mapa de datos §2.7, con su crédito). Solo si ninguno lo tiene, ese peer va con
+    trailing y su chip lo dice ("trailing only — no Street estimate").
   - **Moneda:** si el peer reporta en otra moneda que la de su cotización (BABA, MELI…), solo entra si
     el denominador se convierte con un tipo de cambio declarado en `src`; si no, se excluye con nota.
   - **Sin precio en vivo**, la burbuja no se dibuja (no hay `mc` de respaldo).
@@ -1023,10 +1049,13 @@ sorpresas), `conv:false`; en `evolution`, `actKey`.
   rompe `results.js` **para todas las empresas** (ya pasó).
 - **Registro:** en `js/results.js`, `import { <t>Results } from './results-data/<t>.js';` y la entrada
   `<T>: <t>Results` en `RESULTS_DATA`. (El dataset de Setup, `<T>_SETUP`, se registra igual en EV-SET.)
-- **Fuentes:** actuals del 8-K/10-Q; consenso de `BBG_CONSENSUS.txt` + `Consensus_Portal.xlsm` (vía
-  `estMatrix`); Summit congelado del MCP, con la fecha de cada snapshot.
-  Si el ticker no está en el consenso de BBG: Results va solo con `act` (+ guía), y el analista decide
-  si lo agrega al workbook.
+- **Fuentes:** actuals del 8-K/10-Q (sacados vía Fiscal y cuadrados); consenso de `BBG_CONSENSUS.txt` +
+  `Consensus_Portal.xlsm` (vía `estMatrix`) si el ticker está en el archivo; Summit congelado del MCP, con
+  la fecha de cada snapshot.
+  Si el ticker no está en el consenso de BBG: el consenso es **Zacks vía Fiscal** (`company_analyst_estimates`,
+  con `history:true` para las revisiones), congelado en los mismos campos y con su crédito en `source`
+  — a mano hasta que exista el script del mapa de datos §5 #7. Con menos de 3 analistas, el analista decide
+  si agrega la empresa al workbook de BBG (F0 #4).
 
 **Receta de `estMatrix` (la parte de consenso).** Con `py`, desde `scripts/consensus/`, y la carpeta
 de Drive del equipo en `SUMMIT_DOCS` (la letra cambia por máquina):
@@ -1462,7 +1491,8 @@ Por trimestre reportado:
    no un control.
 
 - **Fuentes:** actuals del 8-K; Street/Summit como en Setup; Call Summary de la **transcripción**
-  (`docs/calls/<TICKER>-latest.md`, o Quartr). Las respuestas de management son **citas directas**,
+  (Fiscal `company_ir_events_transcript`, el mismo día; el texto completo se guarda en Drive `calls/<TICKER>/`,
+  o el PDF oficial de IR en `docs/calls/`). Las respuestas de management son **citas directas**,
   no resúmenes con voz de Claude, recortadas con "…" según la regla de arriba.
 - **Qué decide el analista:** qué temas se proponen como notas y a qué tema se archivan.
 - **No copiar de AMZN:** `ceGuessTarget` tiene expresiones regulares de Amazon (agentic, AWS…) —
@@ -1516,12 +1546,21 @@ since, last }, why, updates:[{ q:'Q2 2026', items:[…] }] }, …]`. Contenido:
 
 ### Rutina por cada print (después de entregado el perfil)
 
+**Cómo arranca (SAB, 4 dic 2026):** a mano. El analista pide "actualiza <empresa>" y Claude revisa en esa
+sesión **todos** los eventos de `docs/PROFILE_DATA_MAP.md` §3 desde la última fecha de la bitácora (print,
+10-Q/10-K, consenso, submit de Summit, 8-K de ejecutivos, 13F, fund letters), no solo el que se pidió. La lista
+de archivos que toca cada evento está en esa tabla. Cada número actualizado se compara por script contra Fiscal
+(o el MCP de Summit); solo las diferencias se revisan a mano contra el filing. El consenso se saca el día antes
+del print y otra vez **~1 semana después**. Un PR puede llevar una o varias empresas, pero no mezcla cambios de
+diseño ni de código.
+
 1. **Antes:** trimestre nuevo al **frente** de `CALL_EARNINGS.quarters` con `setup`; guía
    (`guideLo/Hi`) del último 8-K; regenerar `estMatrix.cons` (receta §9.1) — `CE_CONS` se rearma solo
    al cargar.
 2. **Print + llamada:** `act` en Results; marcar el trimestre `reported` + `results:{}` + `call:{…}`;
    regenerar `estMatrix.cons` con el snapshot post-print; revisar el mapa F0-SM si hubo submit nuevo;
-   rotar `docs/calls/<T>-latest.md` a `<T>.md`.
+   rotar `docs/calls/<T>-latest.md` a `<T>.md` (o guardar el transcript de Fiscal en Drive `calls/<T>/`);
+   participación e insiders (MG-OWN), forward de peers y competidores de Misc, según el mapa §3.
 3. **Notas:** se archivan en el portal (Propose Notes / ＋ add note), no editando la semilla.
 
 ---
@@ -1975,11 +2014,15 @@ otros tres). Ninguna gráfica. Los datos van separados del código, como `sharkn
   tenedor %, clases de acciones, SBC del año, recompras/dividendo) · "Who owns <Empresa>" (2 cajas:
   fundador/insiders, institucionales) · "Capital returned to shareholders" (nota) · "Executives &
   insider activity — live from Fiscal.ai" + el hueco `<div id="dd-mgmt-slot">` (se llena solo) · pie.
-- **Fuentes:** proxy (beneficial ownership), 10-K (SBC, recompras), Fiscal.ai (tabla en vivo). **Cada
-  cifra con su documento y fecha en el pie.**
-- **Si la empresa no está en el plan de Fiscal.ai:** el hueco dice "not available on the current
-  Fiscal.ai plan" — correcto, se deja. (La primera sincronización que se quedaba en "Pulling…" ya está
-  arreglada en `companies.js`; igual se revisa en §16.)
+- **Fuentes (mapa de datos §2.9):** participación de insiders de Fiscal (`company_insider_holders`, al día
+  con cada Form 4) con el % del último proxy como referencia; 10-K (SBC, recompras); tenedores institucionales
+  del **13F de Fiscal** (o **BBG HDS** si la empresa está en el archivo de BBG), con la fecha de cada tenedor;
+  compras y ventas de insiders en vivo (Fiscal.ai del portal). **Cada cifra con su documento y fecha en el pie.**
+- **Si la llave de Fiscal del portal no cubre la empresa** (hoy plan gratuito; F0 #8): en vez de dejar el
+  hueco en "not available", se **congelan del MCP las compras y ventas de los últimos 12 meses** en el módulo
+  de la empresa, con fecha, y se refrescan en cada print. Emisor 20-F: no hay Form 4; el pie lo dice. (La
+  primera sincronización que se quedaba en "Pulling…" ya está arreglada en `companies.js`; igual se revisa
+  en §16.)
 
 ### MG-GOV Governance & SBC (`governance`)
 
@@ -2068,6 +2111,21 @@ descartada" con razón):
    fila de grupo con subtotales (número de activos y capacidad), y dentro las filas por activo (nombre ·
    ubicación · qué produce · capacidad · estado/año). Un mapa o tarjetas pueden acompañarla, nunca
    reemplazarla. Formato de tabla en §18.
+
+**Una cuarta sub-tab, si hay material: `MISC-funds` Fund letters — who is long and who is short** (SAB,
+4 dic 2026). Se propone cuando `fund_letters` de Fiscal tiene **3 o más cartas en los últimos 12 meses**. Una
+fila por carta: fondo · fecha · postura (long / short / exited) · la tesis en una línea, **parafraseada** ·
+link a la carta. Nunca el texto completo (licencia). Pie: "Fund letters via Fiscal.ai, as of <fecha>". Se
+refresca cada trimestre.
+
+**De dónde salen los datos de Misc** (mapa de datos §2.11, SAB 4 dic 2026):
+- **Competidores:** de sus propios filings (Fiscal sirve); se refrescan **en cada print de nuestra empresa**,
+  con lo que el competidor haya publicado hasta ese día.
+- **Datos de industria** (TrendForce, Counterpoint, IDC…): públicos por defecto (lo que la firma publicó o lo
+  que una empresa cita en su filing); los **pagados** que pase el analista se aceptan, pero cada dato lleva
+  `src: 'public'` o `src: 'paid'` para poder sacarlos si la licencia lo objeta.
+- **Dashboards propios del analista que se traen al perfil:** cada número se vuelve a rastrear hasta su
+  documento primario antes de traerlo; lo que no se puede rastrear va como "Our read" o se deja fuera.
 
 **Datos compartidos entre dos perfiles** (p. ej. ASML ↔ TSM: unidades EUV, precios de herramientas,
 envíos por cliente). Viven en **un solo archivo de datos** del perfil que es la fuente primaria (el
@@ -2201,6 +2259,7 @@ significado de un número van a la izquierda; los que cambian qué números se v
 | Valuation ▸ Historic / Target / Sensitivity | No hay lede | el "cómo se construye" va al pie |
 | Management ▸ cada sub-tab | Sí | lede de 1–3 oraciones; luego KPIs y cajas cortas |
 | Misc ▸ Competitive position | Sí | lede de 1–2 oraciones; cada cuestionamiento en su tarjeta (≤ 3 oraciones a favor, ≤ 3 en contra) |
+| Misc ▸ Fund letters | Sí | la tesis de cada carta en una línea, parafraseada; nunca el texto de la carta |
 | Misc ▸ Capacity → revenue | No hay lede | una línea por eslabón (qué es y de dónde sale); supuestos al pie |
 | Earnings ▸ Setup | No | solo los `?` por métrica (≤ 3 viñetas) |
 | Earnings ▸ Call Summary | Sí, citada | voz directa de management, no resumen de Claude |
@@ -2241,6 +2300,7 @@ Regla de oro 10, en detalle (decisiones SAB, 2026-10-13 y 2026-10-15).
 | Todo número del modelo Summit (proyecciones, snapshots, múltiplo y precio objetivo, supuestos) | **Archivo de datos, congelado** | Claude lo saca del MCP de Summit con el mapa `js/summit-map/<ticker>.js` y lo escribe en el módulo de la empresa, con la fecha del snapshot |
 | Lo reportado (10-K/10-Q/8-K/20-F/6-K/proxy) | Archivo de datos | con documento y fecha en el pie |
 | Bloomberg (`BBG_CONSENSUS.txt`, SPLC) | Archivo de datos | generado o compilado, con `asOf`; no hay conexión directa a BBG |
+| Lo que Claude saca del MCP de Fiscal.ai (reales, segmentos, KPIs, ajustados, Zacks, 13F, insiders, fund letters) | **Archivo de datos, congelado** | igual que Summit: se jala una vez, con fecha de extracción; el pie cita el filing (o "Data provided by Zacks Investment Research, Inc." si es consenso Zacks), nunca "vía Fiscal". **Excepción:** el texto completo de un transcript de Fiscal va a Drive, no al repo; en el repo solo las citas verificadas |
 | Configuración de una vista (drivers, pasos, rangos de ejes) | Código | no es un dato |
 
 **Claude y el MCP de Summit.** No habrá conexión en vivo (decisión SAB, 2026-10-15: no era eficiente
@@ -2255,8 +2315,8 @@ repo y **cita el documento primario**, no el conector ("Summit DCF model, snapsh
   periodo real; la valuación con `get_valuation_history`. Un método con `quality_flags` se congela con
   la advertencia, nunca como dato limpio. Si el analista acaba de corregir el workbook, confirmar que
   el MCP ya lo reingestó (comparar contra la hoja Output) antes de congelar.
-- **Cuadre:** cada número congelado se cuadra contra el MCP en la autoauditoría (3 al azar por bloque),
-  y los reales del modelo contra el filing.
+- **Cuadre (SAB, 4 dic 2026):** cada número congelado se compara **completo, por script**, contra su fuente
+  (MCP de Summit o Fiscal); solo las diferencias se revisan a mano contra el filing, y se anota cuál ganó.
 - **Refresco:** cuando hay un submit nuevo, se vuelve a correr la extracción, se cambia la fecha del
   encabezado y se anota en la bitácora. Lo viejo no se borra si un panel lo usa como vintage.
 - **Generadores:** `emit_summit_matrix.py` (mitad `summit` de `estMatrix`) y `emit_evolution.py`
@@ -2500,12 +2560,12 @@ Estado: ✅ arreglado en `main` (copiar de AMZN ya lo trae) · ◐ en parte · �
 
 | Pieza | Fuente primaria | Archivo en el repo |
 |---|---|---|
-| Key Facts | EDGAR, 10-K portada/Item 1/Item 5, IR, proxy; market cap en vivo (Massive) | módulo `<ticker>.js` |
-| Descripción, cuadrante, productos, timeline | 10-K Item 1, IR, comunicados | módulo |
+| Key Facts | EDGAR, 10-K portada/Item 1/Item 5, IR, proxy; clase de acción = la que tenemos en cartera; market cap en vivo (Massive) | módulo `<ticker>.js` |
+| Descripción, cuadrante, productos, timeline | 10-K Item 1, IR, comunicados — nunca la descripción de Fiscal | módulo |
 | How it makes money | 10-K nota de segmentos + desagregación de ingresos + geografía | módulo |
 | Peers (Overview y Valuation) | denominadores de filings/BBG (fuente y fecha en el pie); precio, market cap y EV en vivo (Massive) | módulo (`A_PEERS`, sin múltiplos) |
 | Mapa Summit | MCP Summit (`list_metrics`, `get_fundamentals`) + autor del modelo + cuadre vs filing | `js/summit-map/<t>.js` + bitácora "Mapa Summit" |
-| Results / Estimates | 8-K/10-Q (actuals); `BBG_CONSENSUS.txt` + `Consensus_Portal.xlsm` (cons, `estMatrix.cons`); 8-K (guía) — en archivo. Summit congelado del MCP (snapshot en `source`) | `results-data/<t>.js` |
+| Results / Estimates | 8-K/10-Q (actuals, sacados vía Fiscal); consenso **Zacks vía Fiscal** por defecto y `BBG_CONSENSUS.txt` + `Consensus_Portal.xlsm` para el detalle (cons, `estMatrix.cons`); 8-K (guía) — en archivo. Summit congelado del MCP (snapshot en `source`) | `results-data/<t>.js` |
 | Top Line | 10-K (verbatim), llamadas (named), semilla de Notes (management), BBG kpi, SPLC — Summit congelado (`summit:{}`) | `segments-data/<t>.js` (a mano) |
 | Earnings Setup / Post-Results | `CE_CONS` armado al cargar desde `results-data`; 8-K, transcripciones; Summit congelado (`setup.us`, con fecha) | `<t>-ce-data.js` + `results-data/<t>-setup.js` + `docs/calls/<T>*.md` |
 | Notes | llamadas (en el portal) | Supabase `company_theme_record` (+ semilla `themes-data/<t>.js`, registrada en `segments.js`) |
@@ -2513,14 +2573,70 @@ Estado: ✅ arreglado en `main` (copiar de AMZN ya lo trae) · ◐ en parte · �
 | Historic Multiple | precio, acciones y deuda en vivo (`get-market-history`); EPS/EBITDA de `results-data` (`act` y `estMatrix.cons`) | módulo `<t>-histmult.js` (sin datos propios) |
 | Target Multiple / Sensitivity | Summit DCF congelado (snapshots + valuación del modelo, del MCP); BBG por segmento | módulos `<t>-target-multiple.js`, `<t>-sensitivity.js` + sus `-data.js` congelados |
 | Miscellaneous | según la sub-tab (ficha en la bitácora) | módulo |
-| Misc ▸ Competitive position | filings y presentaciones de cada competidor; datos de industria con fuente nombrada (TrendForce, Counterpoint…) | módulo |
+| Misc ▸ Competitive position | filings y presentaciones de cada competidor (vía Fiscal); datos de industria con fuente nombrada (TrendForce, Counterpoint…), marcados `public` o `paid` | módulo |
+| Misc ▸ Fund letters | `fund_letters` de Fiscal (paráfrasis + link, nunca el texto) | `<t>-funds-data.js` |
 | Misc ▸ Capacity → revenue | filings y presentaciones de la empresa (capacidad, unidades); el perfil del proveedor si existe (archivo compartido, importado); consenso de `results-data` | módulo + archivo compartido del otro perfil |
 | Top Line ▸ Customers ▸ "What each top customer buys" | 10-K (concentración), SPLC, llamadas; prensa solo marcada *estimate* | `segments-data/<t>.js` (`customers.buys`) |
-| Management | página de liderazgo, DEF 14A, 10-K (SBC), Fiscal.ai (en vivo) | módulo + `img/leadership/` |
+| Management | página de liderazgo, DEF 14A, 10-K (SBC); Fiscal MCP (participación de insiders, 13F; compras y ventas congeladas si la llave del portal no las cubre); Fiscal.ai del portal (en vivo) | módulo + `img/leadership/` |
 
 Regla de oro de datos (regla 10, §20b): **lo de filings y Bloomberg se saca una vez, se guarda en el
 repo y se cita el documento primario; lo del modelo Summit también, congelado con la fecha del
 snapshot; solo lo de mercado (precio, market cap) se lee en vivo.** El navegador nunca llama al MCP.
+
+### B.1 Camino más eficiente por dato (dic 2026)
+
+> **El mapa completo** (cada dato del perfil: fuente y por qué, respaldo, archivo, cuándo se actualiza) vive en
+> `docs/PROFILE_DATA_MAP.md`. Esta sección es su resumen; si difieren, manda el mapa.
+
+La tabla de arriba dice **qué documento se cita**. Esta dice **por dónde conviene sacar el número**: la fuente que
+lo trae más rápido, más completo y con la misma cifra que el documento. El pie del panel sigue citando el
+documento primario, no el conector (regla 3, §20b).
+
+**Las cuatro fuentes, en una línea cada una:**
+
+| Fuente | Cómo se llega | Para qué es la mejor | Límite |
+|---|---|---|---|
+| **Massive** | solo el portal, en vivo, vía funciones (`liveQuote`, `get-market-history`, `covered-calls-massive`, `sync-ratings`) | todo lo de **mercado**: precio en tiempo real, market cap, acciones, EV, historia diaria, opciones con greeks | no trae estimados de analistas en nuestro plan; Claude no tiene acceso directo |
+| **Fiscal.ai (MCP)** | solo Claude; se jala una vez y se congela en archivo | **reales de la empresa**: estados financieros, segmentos, KPIs y métricas ajustadas de ~12,800 empresas, cada número con link a la página del filing; transcripts el mismo día; historia del consenso de Zacks desde 2022 | consenso con panel chico (Zacks); 13F con huecos; el portal tiene su propia llave en plan gratuito (5 empresas) |
+| **MCP de Summit** | solo Claude; se congela con la fecha del snapshot | el **modelo Summit**: proyecciones, snapshots, múltiplo y precio objetivo | solo las 12 empresas con DCF (AMZN, CART, GOOGL, LYFT, MA, META, NVDA, SOFI, SPOT, TBBB, TSM, UBER) |
+| **Bloomberg** | archivos que el analista exporta (`BBG_CONSENSUS.txt`, exports de Bottom Line, SPLC, HDS) | **consenso** (panel amplio y su historia), métricas que la empresa no publica, cadena de suministro, tenedores | manual: depende de que el analista exporte; no todos los tickers están en el archivo |
+
+**Dato por dato:**
+
+| Dato | Se cita en el pie | Camino más eficiente | Respaldo | No usar | Prueba |
+|---|---|---|---|---|---|
+| Precio, market cap, EV de hoy | "price live" | Massive en vivo (`liveQuote`) | — | ningún precio sembrado (regla 10); Fiscal congelado ya es viejo | jun 2026 |
+| Historia de precio, acciones y deuda (Historic Multiple) | — | Massive en vivo (`get-market-history`, **sin desplegar**) | — | precios congelados de BBG o Fiscal en un panel (regla 10); sí sirven para un análisis fuera del portal | — |
+| Estado de resultados y flujo trimestral (revenue, utilidad operativa, EPS, capex, D&A, CFO) | 8-K / 10-Q | **Fiscal** `company_financials_standardized` | 10-Q a mano; export BBG | Massive `financials` (TTM y parámetro `tickers=` engañoso) | AMZN: 544 de 686 números del perfil exactos; GOOGL: 828 de 941. ⚠ Cuadrar contra el filing antes de congelar: en GOOGL, la depreciación de 3Q21 y 3Q22 viene con el acumulado de 9 meses |
+| Revenue por segmento, línea de producto y geografía; utilidad por segmento | 10-K/10-Q, nota de segmentos | **Fiscal** `company_segments_and_kpis` (desde 2019) | filing a mano | — | AMZN 2025: Online 269,287, 3P 172,162, AWS 128,725, al dólar |
+| KPIs operativos (RPO, unidades, gross bookings, tiendas) | 10-Q / press release | **Fiscal** KPIs | BBG `kpi*`; filing | — | AMZN RPO 3Q26 = 578,000 el día del reporte (BBG todavía no lo tenía). Cobertura varía: ASML 39, UBER 32, TBBB 9 |
+| Métricas ajustadas (Adj. EBITDA, Adj. EPS) | press release / 8-K | **Fiscal** `company_adjusted_metrics` | press release a mano | — | UBER 1Q–3Q26 exactas, con link al release |
+| Datos de las notas del 10-K (D&A por segmento, SBC por línea de gasto, porción circulante de la deuda) | 10-K / 10-Q, nota | el **PDF del filing vía Fiscal** (`company_filings` + `filing_pdf`) o EDGAR XBRL; se lee la nota | — | los números estandarizados de Fiscal para esto: no los trae, y su "Long-Term Debt" excluye la porción circulante | AMZN: 73 números del perfil y GOOGL: 56, ninguno como dato; el 10-K FY2025 de GOOGL sí baja completo y se lee la Nota 15 |
+| Textos verbatim (Item 1, MD&A, definiciones) y filings en general | el filing | **Fiscal** `filing_pdf` (10-K, 10-Q, 8-K, 20-F, 6-K, prospectos; con `sourceUrl` a SEC) | EDGAR | — | GOOGL 555 filings, TSM 1,996, SPOT 641. No incluye el proxy (DEF 14A): ese va por EDGAR |
+| Métricas que la empresa no publica (shipping trimestral, D&A por segmento, días de proveedores) | Bloomberg, con `asOf` | **BBG** export de Bottom Line | — | inventarlas | Fiscal no las trae (AMZN) |
+| Consenso: nivel y revisiones | Zacks (crédito obligatorio) o Bloomberg consensus, `asOf` | **Zacks vía Fiscal** por defecto, para cualquier empresa (SAB, 3 dic 2026) | **BBG** `BBG_CONSENSUS.txt` para el detalle (KPIs, segmentos, panel amplio) y siempre que el ticker esté en el archivo; con menos de 3 analistas en Zacks, se pide el export de BBG | `company_estimates` de Fiscal: es un "agentic consensus" armado con IA, no de brokers; mezclar EPS GAAP (BBG) con ajustado (Zacks) | UBER: revenue difiere 0.4%; las revisiones de EBITDA no coinciden en 16 de 42 |
+| Historia del consenso / múltiplo forward | Bloomberg o Zacks (crédito obligatorio) | **BBG** (más años, panel amplio) | **Zacks** `history:true`, 5 años; NTM = suma de los 4 trimestres no reportados | mezclar EPS GAAP (BBG) con ajustado (Zacks) en una serie | AMZN 25.2× forward hoy |
+| Guía de la empresa | 8-K / call | **press release** y transcript | Fiscal `company_estimates`, solo las celdas con `source: "guidance"` y solo como aviso de que hay guía nueva | las celdas `guidance_adjusted` y `guidance_calculated`: Fiscal las ajusta y no son el rango oficial | AMZN 3Q26: utilidad operativa 22.5–26.5 exacta; revenue 194.3–213.7 contra 197–202 oficial |
+| Modelo Summit (proyecciones, snapshots, valuación) | "Summit DCF model, snapshot AAAA-MM-DD" | **MCP de Summit**, congelado (§20b) | el workbook (hoja Output) | — | — |
+| Transcripts de llamadas | "Q3 2026 call" | **Fiscal** `company_ir_events_transcript` (mismo día, con nombre y cargo; **solo los últimos 3 trimestres**, y en una empresa nueva solo esos se cargan). El texto completo va a Drive `calls/<TICKER>/` | PDF oficial de IR (`docs/calls/`), solo si una unidad pide una llamada más vieja | Quartr (no se conecta) | NVDA 17 nov 2026 |
+| Ejecutivos y consejo | página de liderazgo, DEF 14A | página oficial + proxy | Fiscal `company_insider_holders` (cargo, acciones, %) | — | AMZN: 19 insiders, Bezos 8.12% |
+| Transacciones de insiders | Form 4 | portal en vivo (`sync-management`, Fiscal API) si su llave cubre la empresa | **Fiscal MCP**, últimos 12 meses congelados en cada print (llave del portal en plan gratuito) | — | LYFT 165, SOFI 249, SN 49 (dic 2026) |
+| Participación de insiders | Form 4 / proxy | **Fiscal** `company_insider_holders` (al día con cada Form 4) | el % del último proxy | — | AMZN: Bezos 8.12% |
+| Tenedores institucionales | 13F / Bloomberg HDS | **Fiscal 13F** por defecto | **BBG HDS** si la empresa está en el archivo de BBG | tomar el 13F sin revisar la fecha de cada tenedor (Pershing se quedó en 1Q26) | dic 2026 |
+| Lista de peers | elección del analista | **Fiscal** `company_peers` como punto de partida (relación y segmento) | — | aceptarla sin revisar | AMZN: WMT, MSFT (AWS), GOOG, BABA, SHOP… |
+| Denominadores de peers (ventas, EBITDA, EPS de otras empresas) | filing de cada peer | **Fiscal** estandarizado LTM o trimestral (cubre empresas sin BBG ni Summit) | BBG | — | MSFT LTM: revenue 346,445 y EPS 19.15 en una llamada |
+| Ratings y precio objetivo de analistas | Benzinga / Zacks | Massive en vivo (`sync-ratings`, Pillars) | — | congelar los de Zacks (licencia) | — |
+| Sector / industria | GICS | **Fiscal** `company_profile` | sector de la tabla `companies` (Yahoo) | — | GOOGL: Communication Services |
+| Fund letters (Misc) | la carta | **Fiscal** `fund_letters` | — | guardar el texto completo | ASML 596, KO 101 |
+| Datos de industria (Misc) | la firma, con nombre | publicación de la firma o cita en un filing (`public`) | lo que pase el analista (`paid`) | un agregador o blog | — |
+| Clientes y proveedores | Bloomberg SPLC | **BBG** SPLC | 10-K (concentración) | — | — |
+| Opciones | — | Massive en vivo | — | — | jun 2026 |
+
+**Regla práctica para una empresa nueva:** los reales, segmentos, KPIs, ajustados, transcripts, 13F, insiders y el
+consenso de Zacks salen de Fiscal (minutos, no horas, y ya cuadrados contra el filing). Bloomberg queda para el detalle
+del consenso y lo que la empresa no publica.
+Summit, solo si hay modelo. Massive, solo en vivo desde el portal. Todo lo que viene de Fiscal se congela
+en el archivo de datos de la empresa, igual que Summit (§20b).
 
 ## Anexo C — Unidades y dependencias
 
@@ -2547,7 +2663,7 @@ snapshot; solo lo de mercado (precio, market cap) se lee en vivo.** El navegador
 | VA-SUB | Submit History | F0-SM (métricas `core`) + valuación de cada submit (`get_valuation_history`) + modelo por submit (`get_metric_snapshot_series`) · en vivo: `get-market-history` | se hace (sin valuación en el MCP, ⛔; sin modelo Summit, ⏭️) |
 | VA-SENS | Sensitivity | F0-SM (segmentos) + snapshot Summit congelado + BBG por segmento | se hace (sin modelo Summit, ⏭️) |
 | MG-TEAM · MG-OWN · MG-GOV · MG-TRACK | Management | F1 | se hace |
-| MISC (y `MISC-<clave>` por sub-tab) | Miscellaneous — siempre se proponen `MISC-comp` y, si aplica, `MISC-capacity` (§15b) | F1; al final, cuando ya se sabe qué no cupo en otra pestaña. `MISC-capacity` usa el precio por unidad de TL-SEG y el consenso de EV-RES-DATA | se hace o ⏭️ |
+| MISC (y `MISC-<clave>` por sub-tab) | Miscellaneous — siempre se proponen `MISC-comp`, si aplica `MISC-capacity` y, con 3 o más fund letters en 12 meses, `MISC-funds` (§15b) | F1; al final, cuando ya se sabe qué no cupo en otra pestaña. `MISC-capacity` usa el precio por unidad de TL-SEG y el consenso de EV-RES-DATA | se hace o ⏭️ |
 | F-FINAL | Cierre | todas | se hace |
 
 **Reglas de la tabla:**
@@ -2583,7 +2699,7 @@ Lo que NO incluí y por qué: …
 
 | Unidad | Pregunta |
 |---|---|
-| F0 | "Esto es lo que hay de la empresa (reportes, modelo Summit, datos de Bloomberg, llamadas). Con eso podemos armar X de las 38 piezas; A y B no, porque … Lo del modelo Summit lo congelo del snapshot <fecha>. ¿Confirmas el alcance?" |
+| F0 | Una tabla con la fuente de cada unidad y, debajo, **solo los huecos**: "No hay modelo Summit → quedan fuera VA-TM, VA-SUB y VA-SENS. Zacks tiene 2 analistas → ¿exportas el consenso de BBG? Hay 5 fund letters → propongo `MISC-funds`. La empresa tiene dos clases y tenemos la C. Con eso armamos X de las N piezas del tablero. ¿Confirmas el alcance?" |
 | F0-SM | "El modelo de <empresa> trae N datos: x son los básicos (ventas, EBITDA, utilidad…), y son por segmento, z son indicadores propios; la valuación del modelo trae estos métodos: … (y estos no son confiables: …). Tengo d dudas para el autor del modelo: … ¿Apruebas la lista? ¿Hay alguno que marqué 'no mostrar' y sí quieres ver?" |
 | OV-1 | "No encontré <dato> para la celda <n>. ¿La sustituyo por <propuesta>?" |
 | OV-3 | "Propongo esta frase para 'The edge': … ¿Te sirve?" |
@@ -2597,7 +2713,7 @@ Lo que NO incluí y por qué: …
 | VA-SENS | Hoy no se pregunta: queda en espera (⛔). Cuando se pueda: "¿Qué dos supuestos movemos en la tabla (p. ej. crecimiento de un segmento y su margen)?" |
 | MG-TEAM | "¿Equipo completo que publica la empresa, o solo el C-suite?" |
 | MG-TRACK | "Propongo estas calificaciones: … ¿Las ajustas?" |
-| MISC | "No cupieron en otra pestaña: … Propongo estas sub-tabs: … — además de las tres de siempre: Competitive position (con estas métricas de la industria: …), Capacity → revenue (aplica / no aplica porque …) y el directorio físico por país. ¿Cuáles creamos?" |
+| MISC | "No cupieron en otra pestaña: … Propongo estas sub-tabs: … — además de las de siempre: Competitive position (con estas métricas de la industria: …; estos datos son pagados: …), Capacity → revenue (aplica / no aplica porque …), el directorio físico por país y, si hay 3 o más fund letters, Fund letters. ¿Cuáles creamos?" |
 | TL-CUS | "Los clientes principales que puedo sostener con fuente son: … (su peso lo marco *estimate* salvo …). ¿Agregas o quitas alguno?" |
 | BL-GEN-2 | "El filing abre el costo de ventas en: … ¿Lo mostramos con esos componentes?" |
 | F-FINAL | "Todo aprobado salvo … ¿Hago commit y push? (El PR solo cuando tú lo pidas.)" |

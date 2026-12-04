@@ -209,22 +209,23 @@ Cada evento dispara una lista fija de archivos que hay que tocar. Así el refres
 
 | Evento | Cuándo | Qué se actualiza | Fuente | Quién |
 |---|---|---|---|---|
-| **Print trimestral** (8-K, release, llamada) | 4 veces al año | `act`, guía, KPIs y segmentos en `results-data` y `segments-data`; EV-POST y las citas; el transcript guardado en `docs/calls/`; la semilla de Notes; `<t>-bl-data.js` (gastos); `<t>-histmult-data.js` (acciones, caja, deuda) | Fiscal (mismo día) + release y transcript; cuadre contra el 10-Q cuando sale | Claude, con el OK del analista. Rutina de §12 |
+| **Print trimestral** (8-K, release, llamada) | 4 veces al año | `act`, guía, KPIs y segmentos en `results-data` y `segments-data`; EV-POST y las citas; el transcript (el de Fiscal a Drive `calls/<TICKER>/`, el PDF oficial de IR a `docs/calls/`, §2.8); la semilla de Notes; `<t>-bl-data.js` (gastos); `<t>-histmult-data.js` (acciones, caja, deuda); participación de insiders y, si la llave del portal no la cubre, las compras y ventas de los últimos 12 meses (§2.9); SBC, recompras y dividendos; forward de peers (§2.7); números de competidores en Misc (§2.11) | Fiscal (mismo día) + release y transcript; cuadre contra el 10-Q cuando sale | Claude, con el OK del analista. Rutina de §12 |
 | **10-Q / 10-K** (días o semanas después del print) | 4 veces al año | Notas: costos por segmento, deuda, SBC por función. En el 10-K, además: empleados, definiciones, Item 1 si cambió, desagregación de ingresos (OV-4) | PDF del filing vía Fiscal | Claude |
-| **Consenso** (Zacks y, si aplica, export de BBG) | **Antes y después de cada print de la empresa** (SAB, 3 dic 2026) | `estMatrix`/`cons` en `results-data`, `<t>-bbg.js`, forward de peers | Zacks vía Fiscal; `BBG_CONSENSUS.txt`, `Consensus_Portal.xlsm` | Claude saca Zacks; el analista exporta BBG y Claude genera |
+| **Consenso** (Zacks y, si aplica, export de BBG) | **Antes y después de cada print de la empresa** (SAB, 3 dic 2026): antes = el día anterior; después = **~1 semana después del print**, para que los brokers alcancen a actualizar sus modelos (SAB, 4 dic 2026) | `estMatrix`/`cons` en `results-data`, `<t>-bbg.js`, forward de peers | Zacks vía Fiscal; `BBG_CONSENSUS.txt`, `Consensus_Portal.xlsm` | Claude saca Zacks; el analista exporta BBG y Claude genera |
 | **Submit del modelo Summit** | Cuando el analista hace submit (avisa él; Claude además revisa `list_snapshots` en cada sesión de la empresa y en cada print) | Todo junto: `summit`, `evolution`, `setup.us`, `submits-data`, Target Multiple, Sensitivity | MCP de Summit (confirmar que ya reingestó la hoja Output) | El analista hace submit; Claude congela |
 | **Proxy (DEF 14A)** | Una vez al año | Consejo, comités, participación, compensación | EDGAR | Claude |
 | **Cambio de ejecutivos** (8-K Item 5.02) | Cuando pasa | MG-TEAM, MG-TRACK | 8-K + página oficial | Claude, con el OK del analista |
-| **13F / HDS** | Cada trimestre (+45 días) | Top holders | Bloomberg HDS | El analista exporta |
+| **13F / HDS** | Cada trimestre (+45 días) | Top holders | **Fiscal 13F** por defecto (se revisa la fecha de cada tenedor); **BBG HDS** si la empresa está en el archivo de BBG (§2.9) | Claude saca el 13F; el analista exporta HDS |
 | **Fund letters** | Cada trimestre (las cartas salen semanas después del cierre) | MS-FUNDS (`<t>-funds-data.js`) | `fund_letters` de Fiscal | Claude |
 | **SPLC** | Cada 6 meses | TL-CUS, BL-SPLC | Bloomberg SPLC | El analista exporta |
 | **Lo de mercado** | Siempre | Nada: se lee en vivo | Massive | — |
 
 **Regla de cada refresco:**
 1. Se cambia la fecha en el encabezado del archivo (`updated`, `asOf`, snapshot).
-2. Se cuadran 3 números al azar por bloque contra el documento.
+2. **Se compara cada número de los archivos actualizados contra Fiscal** (como en los cotejos de AMZN y GOOGL); solo las diferencias se revisan a mano contra el filing, y se anota qué fuente ganó y por qué (SAB, 4 dic 2026).
 3. Se anota en la bitácora `docs/profiles/<T>.md`.
 4. Lo viejo no se borra si un panel lo usa como vintage.
+5. **Cómo se sube a GitHub:** sin regla fija (SAB, 4 dic 2026). Un refresco puede ir en un PR de una sola empresa o en uno que junte varias, según lo que haya salido esa semana. Lo único fijo: un PR de refresco no mezcla cambios de diseño ni de código.
 
 ---
 

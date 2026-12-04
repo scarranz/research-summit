@@ -14,7 +14,7 @@ Mientras tanto:
 
 Si los dos se contradicen, manda este.
 
-> **Estado de la revisión con SAB (4 dic 2026):** revisados ✅ §2.1 Identidad · §2.2 Reales · §2.3 Segmentos y KPIs · §2.4 Consenso y guía · §2.5 Summit · §2.6 Mercado · §2.7 Peers · §2.8 Llamadas · §2.9 Gobierno · §2.10 Cadena de suministro · §2.11 Miscellaneous. **Faltan:** §3 eventos (repasarla con todas las decisiones) y §4 F0. Después: pasar el mapa a `PROFILE_PLAYBOOK.md` y a `/build-profile`.
+> **Estado de la revisión con SAB (4 dic 2026):** revisados ✅ §2.1 Identidad · §2.2 Reales · §2.3 Segmentos y KPIs · §2.4 Consenso y guía · §2.5 Summit · §2.6 Mercado · §2.7 Peers · §2.8 Llamadas · §2.9 Gobierno · §2.10 Cadena de suministro · §2.11 Miscellaneous · §3 Eventos. **Falta:** §4 F0. Después: pasar el mapa a `PROFILE_PLAYBOOK.md` y a `/build-profile`.
 
 **Borrador, 3 dic 2026.** Se basa en:
 - la evaluación de Fiscal.ai (`docs/references/fiscal-ai/MCP_EVALUATION.md`);
@@ -206,6 +206,8 @@ El pie cita "fund letters, vía Fiscal.ai" con la fecha de corte. Se rige por la
 ## 3. Cómo se actualiza: los eventos
 
 Cada evento dispara una lista fija de archivos que hay que tocar. Así el refresco no depende de acordarse.
+
+**Quién dispara el refresco (SAB, 4 dic 2026):** manual, como hoy. El analista pide actualizar una empresa ("actualiza UBER") y, en esa sesión, Claude revisa **todos** los eventos de la tabla para esa empresa desde la última fecha de su bitácora (print, 10-Q/10-K, consenso, submit de Summit, 8-K de ejecutivos, 13F, fund letters), no solo el que se pidió. Se evaluó una revisión semanal automática en la nube y se descartó: son pocas empresas, y habría que conectar GitHub y Fiscal a la cuenta de claude.ai.
 
 | Evento | Cuándo | Qué se actualiza | Fuente | Quién |
 |---|---|---|---|---|

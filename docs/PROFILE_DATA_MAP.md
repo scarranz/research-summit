@@ -14,7 +14,7 @@ Mientras tanto:
 
 Si los dos se contradicen, manda este.
 
-> **Estado de la revisión con SAB (4 dic 2026):** revisados ✅ §2.1 Identidad · §2.2 Reales · §2.3 Segmentos y KPIs · §2.4 Consenso y guía · §2.5 Summit · §2.6 Mercado · §2.7 Peers · §2.8 Llamadas · §2.9 Gobierno · §2.10 Cadena de suministro. **Faltan:** §2.11 Miscellaneous, §3 eventos (repasarla con todas las decisiones) y §4 F0. Después: pasar el mapa a `PROFILE_PLAYBOOK.md` y a `/build-profile`.
+> **Estado de la revisión con SAB (4 dic 2026):** revisados ✅ §2.1 Identidad · §2.2 Reales · §2.3 Segmentos y KPIs · §2.4 Consenso y guía · §2.5 Summit · §2.6 Mercado · §2.7 Peers · §2.8 Llamadas · §2.9 Gobierno · §2.10 Cadena de suministro · §2.11 Miscellaneous. **Faltan:** §3 eventos (repasarla con todas las decisiones) y §4 F0. Después: pasar el mapa a `PROFILE_PLAYBOOK.md` y a `/build-profile`.
 
 **Borrador, 3 dic 2026.** Se basa en:
 - la evaluación de Fiscal.ai (`docs/references/fiscal-ai/MCP_EVALUATION.md`);
@@ -182,14 +182,26 @@ Columnas:
 | Qué le compra cada cliente top | TL-CUS | 10-K, SPLC, llamadas; lo que sale de prensa se marca *estimate* | — | — | `segments-data` (`customers.buys`) | cada 10-K |
 | Proveedores | BL-SPLC | **Bloomberg SPLC**, compilado a mano (todavía no hay cargador) | — | ⏭️ | módulo (`A_SPLC_*`) | cada 6 meses |
 
-### 2.11 Lo propio de cada empresa (Miscellaneous)
+### 2.11 Lo propio de cada empresa (Miscellaneous) — ✅ revisado con SAB, 4 dic 2026
 
-Se decide en la ficha de cada sub-tab de Misc, pero con estas reglas:
-- los números siguen las filas de arriba;
-- lo de un competidor sale de sus propios filings, y para eso Fiscal también sirve;
-- los datos de industria llevan una fuente con nombre (TrendForce, Counterpoint…).
+Cada sub-tab de Misc tiene su propia ficha, y en ella se decide qué datos lleva. Lo que sigue vale para todos.
 
----
+| Dato | Unidades | Fuente | Por qué | Si no hay | Archivo | Se actualiza |
+|---|---|---|---|---|---|---|
+| Números de la propia empresa | MS-* | Las filas de arriba (§2.2–§2.10) | Un número significa lo mismo en todo el perfil | — | el del grupo correspondiente | con su grupo |
+| Números de un competidor (p. ej. ASML en TSM, Neto/OXXO en TBBB) | MS-* | Los filings del propio competidor, vía Fiscal | Es el documento primario del competidor | su IR | `<t>-misc-data.js` | **en cada print de nuestra empresa**, con lo que el competidor haya publicado hasta ese día (igual que los peers de §2.7; SAB, 4 dic 2026) |
+| Datos de industria (TrendForce, Counterpoint, IDC…) | MS-* | **Dos caminos, marcados aparte** (SAB, 4 dic 2026): **(a) públicos**, lo que la firma publicó gratis (comunicado, gráfico público) o lo que una empresa cita en su filing o presentación; **(b) pagados**, los que pasa el analista desde una suscripción o un broker | (a) es el camino por defecto. (b) se acepta, pero queda marcado para poder sacarlo si la licencia lo objeta | la unidad muestra solo lo que tiene fuente | `<t>-misc-data.js`, cada dato con `src: 'public'` o `src: 'paid'` | cuando la firma publica uno nuevo, o cuando el analista lo pasa |
+| Dashboards propios del analista que se traen al perfil (TSMC × ASML, SpaceX, ASML deep dive) | MS-* | **Cada número se vuelve a rastrear hasta su documento primario** (vía Fiscal o el filing) antes de traerlo (SAB, 4 dic 2026). Lo que no se puede rastrear va marcado "Our read" o se deja fuera | El dashboard no es una fuente: el perfil cita documentos | — | `<t>-misc-data.js` | con su grupo |
+| **Fund letters: quién está largo y quién corto** | MS-FUNDS (sub-tab de Misc) | `fund_letters` de Fiscal (SAB, 4 dic 2026) | Muestra qué fondos conocidos tienen tesis pública sobre la empresa | se omite la unidad (⏭️) si hay pocas cartas | `<t>-funds-data.js` | cada trimestre, cuando salen las cartas |
+
+**Formato de la tabla de fund letters.** Una fila por carta:
+- fondo;
+- fecha;
+- postura (largo / corto / salió);
+- la tesis en una línea, parafraseada, nunca copiada;
+- link a la carta.
+
+El pie cita "fund letters, vía Fiscal.ai" con la fecha de corte. Se rige por la misma regla de licencia que el resto de Fiscal (§5 #8): se guarda la paráfrasis y el link, nunca el texto completo de la carta.
 
 ## 3. Cómo se actualiza: los eventos
 
@@ -204,6 +216,7 @@ Cada evento dispara una lista fija de archivos que hay que tocar. Así el refres
 | **Proxy (DEF 14A)** | Una vez al año | Consejo, comités, participación, compensación | EDGAR | Claude |
 | **Cambio de ejecutivos** (8-K Item 5.02) | Cuando pasa | MG-TEAM, MG-TRACK | 8-K + página oficial | Claude, con el OK del analista |
 | **13F / HDS** | Cada trimestre (+45 días) | Top holders | Bloomberg HDS | El analista exporta |
+| **Fund letters** | Cada trimestre (las cartas salen semanas después del cierre) | MS-FUNDS (`<t>-funds-data.js`) | `fund_letters` de Fiscal | Claude |
 | **SPLC** | Cada 6 meses | TL-CUS, BL-SPLC | Bloomberg SPLC | El analista exporta |
 | **Lo de mercado** | Siempre | Nada: se lee en vivo | Massive | — |
 

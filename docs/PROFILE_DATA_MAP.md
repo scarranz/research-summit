@@ -14,7 +14,7 @@ Mientras tanto:
 
 Si los dos se contradicen, manda este.
 
-> **Estado de la revisión con SAB (3 dic 2026):** revisados ✅ §2.2 Reales · §2.3 Segmentos y KPIs · §2.4 Consenso y guía · §2.5 Summit · §2.6 Mercado · §2.7 Peers · §2.8 Llamadas · §2.9 Gobierno · §2.10 Cadena de suministro. **Faltan:** §2.1 Identidad, §2.11 Miscellaneous, §3 eventos (repasarla con todas las decisiones) y §4 F0. Después: pasar el mapa a `PROFILE_PLAYBOOK.md` y a `/build-profile`.
+> **Estado de la revisión con SAB (4 dic 2026):** revisados ✅ §2.1 Identidad · §2.2 Reales · §2.3 Segmentos y KPIs · §2.4 Consenso y guía · §2.5 Summit · §2.6 Mercado · §2.7 Peers · §2.8 Llamadas · §2.9 Gobierno · §2.10 Cadena de suministro. **Faltan:** §2.11 Miscellaneous, §3 eventos (repasarla con todas las decisiones) y §4 F0. Después: pasar el mapa a `PROFILE_PLAYBOOK.md` y a `/build-profile`.
 
 **Borrador, 3 dic 2026.** Se basa en:
 - la evaluación de Fiscal.ai (`docs/references/fiscal-ai/MCP_EVALUATION.md`);
@@ -56,13 +56,16 @@ Columnas:
 - **Archivo:** dónde queda congelado.
 - **Se actualiza:** el evento que obliga a refrescarlo (§3).
 
-### 2.1 Identidad de la empresa
+### 2.1 Identidad de la empresa — ✅ revisado con SAB, 4 dic 2026
 
 | Dato | Unidades | Fuente | Por qué | Si no hay | Archivo | Se actualiza |
 |---|---|---|---|---|---|---|
-| Ticker, bolsa, moneda, cierre fiscal, 10-K o 20-F | F0, OV-1 | EDGAR, más `company_profile` de Fiscal (moneda, datasets) | Lo que la empresa presenta de verdad; no se adivina por el país | — | módulo `<t>.js` (`STD_FACTS`) | si cambia (rara vez) |
-| HQ, incorporación, fundación, empleados, dividendo | OV-1 | 10-K: portada, Item 1, Item 5 (PDF vía Fiscal) | Es el documento primario y trae fecha | IR | `STD_FACTS` | cada 10-K (empleados) |
-| Descripción, cuadrante, productos, timeline | OV-2, OV-3, OV-5, OV-7 | 10-K Item 1, IR, comunicados | Texto parafraseado del primario | prospecto (empresa recién listada) | módulo | cada 10-K o cuando haya un hito |
+| Ticker, bolsa, moneda, cierre fiscal, 10-K o 20-F | F0, OV-1 | EDGAR, más `company_profile` de Fiscal (bolsa, moneda de cotización y de reporte, CIK, datasets) | Lo que la empresa presenta de verdad; no se adivina por el país | — | módulo `<t>.js` (`STD_FACTS`) | si cambia (rara vez) |
+| **Clase de acción** (empresas con dos clases: GOOGL/GOOG, BRK.A/B…) | F0, OV-1, VA-* | **La clase que tenemos en cartera**, fijada a mano en `STD_FACTS`; si no la tenemos, la más líquida (SAB, 4 dic 2026) | Fiscal contesta con una sola clase (se pidió `NASDAQ_GOOGL` y devolvió GOOG): no se toma la suya | — | `STD_FACTS` | si cambia la posición |
+| Sector, grupo de industria, industria | OV-1 | **GICS de `company_profile` de Fiscal** (SAB, 4 dic 2026) | Es el estándar, el mismo de los índices sectoriales del S&P en Market Analysis. Si no coincide con el sector de la tabla `companies` (Yahoo), en el perfil manda GICS | el sector de la tabla `companies` | `STD_FACTS` | si cambia (rara vez) |
+| HQ, incorporación, fundación, empleados, dividendo | OV-1 | 10-K: portada, Item 1, Item 5 (PDF vía Fiscal). La ficha de Fiscal no trae estos campos | Es el documento primario y trae fecha | IR | `STD_FACTS` | cada 10-K (empleados) |
+| Descripción, cuadrante, productos, timeline | OV-2, OV-3, OV-5, OV-7 | 10-K Item 1, IR, comunicados. **La descripción de `company_profile` de Fiscal no se usa** (SAB, 4 dic 2026): la escribe su IA, no es primaria y usa tono de broker | Texto parafraseado del primario | prospecto (empresa recién listada) | módulo | cada 10-K o cuando haya un hito |
+| Fecha del último reporte | §3 (eventos) | `earningsFilingDate` de `company_profile` | Avisa que hubo print y que toca el refresco de §3 | calendario de IR | — (no se guarda) | se consulta en cada sesión |
 | Market cap, EV, precio | OV-1, OV-6, VA-* | **Massive en vivo** (`liveQuote`) | Regla 10: lo de mercado nunca se siembra | La celda dice "live quote unavailable" | — | en vivo |
 
 ### 2.2 Reales (estados financieros) — ✅ revisado con SAB, 3 dic 2026

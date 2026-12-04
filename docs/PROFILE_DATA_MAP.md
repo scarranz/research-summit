@@ -14,7 +14,7 @@ Mientras tanto:
 
 Si los dos se contradicen, manda este.
 
-> **Estado de la revisión con SAB (4 dic 2026):** revisados ✅ §2.1 Identidad · §2.2 Reales · §2.3 Segmentos y KPIs · §2.4 Consenso y guía · §2.5 Summit · §2.6 Mercado · §2.7 Peers · §2.8 Llamadas · §2.9 Gobierno · §2.10 Cadena de suministro · §2.11 Miscellaneous · §3 Eventos. **Falta:** §4 F0. Después: pasar el mapa a `PROFILE_PLAYBOOK.md` y a `/build-profile`.
+> **Estado de la revisión con SAB (4 dic 2026):** revisados ✅ §2.1 Identidad · §2.2 Reales · §2.3 Segmentos y KPIs · §2.4 Consenso y guía · §2.5 Summit · §2.6 Mercado · §2.7 Peers · §2.8 Llamadas · §2.9 Gobierno · §2.10 Cadena de suministro · §2.11 Miscellaneous · §3 Eventos · §4 F0. **Revisión terminada.** Siguiente paso: pasar el mapa a `PROFILE_PLAYBOOK.md` y a `/build-profile`.
 
 **Borrador, 3 dic 2026.** Se basa en:
 - la evaluación de Fiscal.ai (`docs/references/fiscal-ai/MCP_EVALUATION.md`);
@@ -143,7 +143,7 @@ Columnas:
 
 **Reglas (SAB, 3 dic 2026):**
 - **Dónde se guarda el transcript:** SAB prefería `docs/calls/` en el repo, pero los términos de Fiscal no permiten redistribuir su contenido (ver §5, #8). Por eso: el transcript completo de **Fiscal** va **fuera del repo**, en Drive (`Summit/Docs/…/calls/<TICKER>/`). En el repo solo van las citas que usa el perfil, ya verificadas. El transcript **oficial de IR** (PDF de la empresa) sí puede ir a `docs/calls/`.
-- **Cuántas llamadas en una empresa nueva:** los **últimos 8 trimestres** desde el principio: los 3 de Fiscal y los otros 5 del PDF oficial de IR.
+- **Cuántas llamadas en una empresa nueva:** **solo los 3 trimestres que trae Fiscal** (SAB, 4 dic 2026; reemplaza la regla de 8 trimestres del 3 dic). Una llamada más vieja se baja del PDF oficial de IR solo si una unidad concreta la necesita.
 
 | Dato | Unidades | Fuente | Por qué | Si no hay | Archivo | Se actualiza |
 |---|---|---|---|---|---|---|
@@ -192,7 +192,7 @@ Cada sub-tab de Misc tiene su propia ficha, y en ella se decide qué datos lleva
 | Números de un competidor (p. ej. ASML en TSM, Neto/OXXO en TBBB) | MS-* | Los filings del propio competidor, vía Fiscal | Es el documento primario del competidor | su IR | `<t>-misc-data.js` | **en cada print de nuestra empresa**, con lo que el competidor haya publicado hasta ese día (igual que los peers de §2.7; SAB, 4 dic 2026) |
 | Datos de industria (TrendForce, Counterpoint, IDC…) | MS-* | **Dos caminos, marcados aparte** (SAB, 4 dic 2026): **(a) públicos**, lo que la firma publicó gratis (comunicado, gráfico público) o lo que una empresa cita en su filing o presentación; **(b) pagados**, los que pasa el analista desde una suscripción o un broker | (a) es el camino por defecto. (b) se acepta, pero queda marcado para poder sacarlo si la licencia lo objeta | la unidad muestra solo lo que tiene fuente | `<t>-misc-data.js`, cada dato con `src: 'public'` o `src: 'paid'` | cuando la firma publica uno nuevo, o cuando el analista lo pasa |
 | Dashboards propios del analista que se traen al perfil (TSMC × ASML, SpaceX, ASML deep dive) | MS-* | **Cada número se vuelve a rastrear hasta su documento primario** (vía Fiscal o el filing) antes de traerlo (SAB, 4 dic 2026). Lo que no se puede rastrear va marcado "Our read" o se deja fuera | El dashboard no es una fuente: el perfil cita documentos | — | `<t>-misc-data.js` | con su grupo |
-| **Fund letters: quién está largo y quién corto** | MS-FUNDS (sub-tab de Misc) | `fund_letters` de Fiscal (SAB, 4 dic 2026) | Muestra qué fondos conocidos tienen tesis pública sobre la empresa | se omite la unidad (⏭️) si hay pocas cartas | `<t>-funds-data.js` | cada trimestre, cuando salen las cartas |
+| **Fund letters: quién está largo y quién corto** | MS-FUNDS (sub-tab de Misc) | `fund_letters` de Fiscal (SAB, 4 dic 2026) | Muestra qué fondos conocidos tienen tesis pública sobre la empresa | se omite la unidad (⏭️) si hay **menos de 3 cartas en los últimos 12 meses** (SAB, 4 dic 2026) | `<t>-funds-data.js` | cada trimestre, cuando salen las cartas |
 
 **Formato de la tabla de fund letters.** Una fila por carta:
 - fondo;
@@ -231,15 +231,20 @@ Cada evento dispara una lista fija de archivos que hay que tocar. Así el refres
 
 ---
 
-## 4. Qué se pregunta en F0 con este mapa
+## 4. Qué se pregunta en F0 con este mapa — ✅ revisado con SAB, 4 dic 2026
 
-Para la empresa nueva se recorre §2 y, de cada grupo, se anota qué fuente hay y qué unidades quedan fuera (⏭️):
-- **¿Hay modelo Summit?** Si no, quedan fuera VA-TM, VA-SUB, VA-SENS y las series Summit; **EV-EST se arma solo con consenso**.
-- **¿Hay consenso?** Zacks vía Fiscal para cualquier empresa (`company_analyst_estimates`: qué métricas y cuántos analistas). ¿Está además en el archivo de BBG? Si se necesita consenso de KPIs, segmentos o métricas que Fiscal no trae, se le pide al analista agregarla.
-- **¿Qué trae Fiscal?** Datasets, cuántos KPIs y desde cuándo, si tiene ajustados y si tiene guía.
-- **¿Es 10-K o 20-F, y en qué moneda?**
-- **¿Hay transcripts?** Se cargan los últimos 8 trimestres: 3 de Fiscal (a Drive) y 5 del PDF oficial de IR.
-- **¿Hay SPLC y HDS?**
+**Cómo se hace (SAB, 4 dic 2026):** Claude recorre solo toda la lista de abajo (Fiscal, EDGAR, MCP de Summit, archivo de BBG) y le muestra al analista **una sola tabla**: qué fuente va a usar cada unidad. El analista solo decide **los huecos**: falta de modelo Summit, consenso flaco, qué competidores entran, datos de industria pagados, etc. Lo que sigue la regla del mapa no se pregunta.
+
+La lista, grupo por grupo (lo que no hay se marca ⏭️ con su unidad):
+- **Identidad (§2.1):** ¿10-K o 20-F, y en qué moneda reporta? ¿Clasificación GICS (de Fiscal)? ¿Tiene dos clases de acción? Si sí, cuál tenemos en cartera.
+- **Qué trae Fiscal (§2.2–2.3):** datasets, cuántos KPIs y desde cuándo, si tiene ajustados y si tiene guía.
+- **Consenso (§2.4):** Zacks vía Fiscal (`company_analyst_estimates`): qué métricas y cuántos analistas. ¿Está además en el archivo de BBG? **Con menos de 3 analistas** se marca en F0 y se le pide al analista el export de BBG; mientras tanto, Zacks se muestra con "n = X analysts" en el pie (SAB, 4 dic 2026). Si se necesita consenso de KPIs, segmentos o métricas que Fiscal no trae, se le pide al analista agregarla.
+- **Modelo Summit (§2.5):** ¿hay modelo? Si no, quedan fuera VA-TM, VA-SUB, VA-SENS y las series Summit; **EV-EST se arma solo con consenso**.
+- **Peers (§2.7):** la lista la propone Claude y la elige el analista; forward de cada peer de Zacks, o de BBG si está en el archivo.
+- **Llamadas (§2.8):** ¿hay transcripts en Fiscal? Se cargan **solo los 3 trimestres de Fiscal** (a Drive); una llamada más vieja, solo si una unidad la pide (SAB, 4 dic 2026).
+- **Gobierno (§2.9):** ¿la llave de Fiscal del portal cubre sus insiders (Sync)? Si no, se congelan del MCP en cada print. ¿Presenta Form 4 (no, si es 20-F)? ¿Tenedores: 13F de Fiscal al día por tenedor, o HDS de BBG?
+- **Cadena de suministro (§2.10):** ¿hay SPLC?
+- **Misc (§2.11):** qué competidores entran (y si tienen filings en Fiscal); si hay datos de industria y si son públicos o pagados; cuántas fund letters hay en los últimos 12 meses (**3 o más**: va MS-FUNDS; menos: ⏭️).
 
 ---
 

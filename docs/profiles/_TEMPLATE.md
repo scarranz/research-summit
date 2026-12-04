@@ -22,14 +22,21 @@
 | Filing anual (10-K / 20-F) | | forma, FY, accession | Overview, Top Line, textos verbatim | |
 | Año fiscal / moneda | | cierre, moneda | | |
 | Summit DCF | | # snapshots, último periodo real de cada uno | Summit en Results/Estimates; Target Multiple; Sensitivity | |
-| Consenso BBG (`BBG_CONSENSUS.txt` + `Consensus_Portal.xlsm`) | | # snapshots, último `data_as_of` | `estMatrix.cons`, Setup, export de Bottom Line | sin consenso ni export (caso DHR) |
+| Consenso Zacks (Fiscal `company_analyst_estimates`) | | métricas · # analistas (< 3 = hueco: pedir BBG) | consenso por defecto en Results, Setup, Historic Multiple | |
+| Consenso BBG (`BBG_CONSENSUS.txt` + `Consensus_Portal.xlsm`) | | # snapshots, último `data_as_of` | detalle de consenso (KPIs, segmentos), export de Bottom Line | sin export de Bottom Line (caso DHR) |
 | `get-market-history` (Massive) | | desplegada sí/no | Historic Multiple en vivo | Historic Multiple con "Live data pending" |
 | Valuación del modelo en el MCP (`get_valuation_history`) | | snapshot más reciente · ¿coincide con la hoja Output del workbook? · ¿confiable (quality_flags)? | Summit congelado en todo el perfil (regla 10): series Summit, EV-EST, VA-TM, VA-SUB, VA-SENS | VA-TM y VA-SUB sin múltiplo del modelo (⏭️) |
 | SPLC (clientes / proveedores) | | archivo, fecha | TL-CUS tabla, BL-SPLC | |
-| Transcripciones | | trimestres disponibles | EV-POST, EV-NOTES, citas | |
-| Fiscal.ai (plan) | | | tabla en vivo de Management | |
+| Identidad (Fiscal `company_profile`) | | GICS · ¿dos clases de acción? → la que tenemos | OV-1 | |
+| Fiscal.ai (MCP) | | datasets · # KPIs y desde cuándo · ajustados · guía | reales, segmentos, KPIs (mapa de datos) | se capturan del filing a mano |
+| Transcripciones (Fiscal, últimos 3 trimestres → Drive) | | trimestres | EV-POST, EV-NOTES, citas | |
+| Fiscal.ai (llave del portal) | | ¿Sync trae sus insiders? | compras y ventas en vivo en MG-OWN | se congelan del MCP en cada print |
+| Tenedores (13F de Fiscal / BBG HDS) | | fecha de cada tenedor | MG-OWN "Top holders" | |
+| Misc: competidores · industria · fund letters | | ¿filings en Fiscal? · `public`/`paid` · # cartas en 12 meses (≥ 3 → `MISC-funds`) | MISC-comp, MISC-funds | |
 | Massive (`liveQuote`) | | | market cap, peers | |
 | Fotos / imágenes | | | Management, Products | |
+
+**Huecos que decidió el analista** (solo esos se preguntan; lo demás sigue `docs/PROFILE_DATA_MAP.md`):
 
 **Alcance acordado:** (qué unidades quedan ⏭️ desde el inicio y por qué)
 

@@ -1,10 +1,27 @@
 /* ═════════════ APP — sidebar, top bar, routing (same shell as spacex-deep-dive) ═════════════ */
 const NAV = [
-  ['The numbers', [['ov','At a glance'], ['rev','Revenue'], ['cost','Where the money goes'], ['pl','GAAP P&L']]],
-  ['Balance & cash', [['bs','Balance sheet'], ['cash','Cash flow']]],
-  ['Obligations', [['com','Commitments'], ['who','Who is who'], ['dil','Shares & dilution']]],
-  ['Reference', [['val','What $83 implies'], ['src','Sources & glossary']]]
+  ['Summary', [['ov','The story']]],
+  ['1 · Revenue', [['rev','Revenue']]],
+  ['2 · Costs & margins', [['cost','Costs & margins'], ['pl','GAAP P&L']]],
+  ['3 · Commitments', [['com','Commitments']]],
+  ['4 · Cash & balance', [['cash','Cash flow'], ['bs','Balance sheet']]],
+  ['5 · Dilution & price', [['dil','Shares & dilution'], ['val','What $83 implies']]],
+  ['Annex', [['who','Who is who'], ['src','Sources & glossary']]]
 ];
+
+/* one sentence of fact at the top of each page */
+function renderLeads(){
+  const q = IS.Q.rev, i = q.length - 1, A = IS.A, N = IS.N;
+  const om = (P, k) => pct(P.oi[k] / P.rev[k] * 100);
+  const LEAD = {
+    rev:  `Quarterly revenue went from ${bn(q[i-4])} to ${bn(q[i])} between 3Q25 and 3Q26.`,
+    cost: `GAAP operating margin went from ${om(A, 2)} in FY25 to ${om(N, 1)} in 9M26.`,
+    com:  `${bn(COMMIT.aggregate_total)} of compute and infrastructure is committed; ${bn(COMMIT.due_next_12m)} is due in the 12 months after Sep 30 2026.`,
+    cash: `Operating cash flow was +${bn(CF.N.cfo[1])} in 9M26. The company expects significant net cash used in operating and investing activities for the foreseeable future.`,
+    dil:  `${num((SHARES.outstanding_A + SHARES.outstanding_N_ex_pbf + SHARES.public_benefit_fund) / 1e9, 1)}B shares outstanding after the IPO; ${num(SHARES.fully_diluted_total / 1e9, 1)}B fully diluted.`
+  };
+  Object.entries(LEAD).forEach(([id, t]) => VIEWS[id].el.insertAdjacentHTML('afterbegin', `<p class="lead">${t}</p>`));
+}
 
 function renderNav(){
   $('#snav').innerHTML = NAV.map(([sec, items]) => `<div class="snav-lbl">${sec}</div><div class="snav">` +
@@ -39,5 +56,6 @@ function renderTopbar(){
 }
 
 renderNav();
+renderLeads();
 renderTopbar();
 show((location.hash || '#ov').slice(1));

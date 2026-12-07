@@ -3,6 +3,10 @@ registerView({ id:'com',
   html: `
   <div class="srow" id="com-k"></div>
 
+  ${sec({ t:'Who it is with', s:'Contracts the prospectus names. They do not add up to $900.9B: the rest is not itemized',
+    b:`<div class="tw" id="com-cp"></div>`,
+    n: src('commitments p.189–190') + '. ' + tip('Terminable or contingent', 'The company does not say how much of the $186.2B belongs to each supplier.') + ': $186.2B of the total, no breakdown by supplier.' })}
+
   ${sec({ t:'What the $900.9B is', s:'Only $320B has a year-by-year schedule; the rest is leases not started and contracts signed after Sep 30',
     b:`<div id="com-a"></div>`,
     n: src('commitments p.189–190') + '. ' + tip('Leases not commenced', 'Data-center and equipment leases signed but not yet started: no asset or liability on the balance sheet until the capacity is delivered.') + ' · ' +
@@ -21,6 +25,20 @@ registerView({ id:'com',
       tile(tip('Outside the total', 'Signed arrangements with no fixed dollar amount; this range is the company estimate. Two are described: extra Google TPUs ($125–150B) and AMD (>$20B).'), '$' + M.unfixed_dollar_range[0] / 1000 + '–' + M.unfixed_dollar_range[1] / 1000 + 'B', 'Company estimate · no fixed $'),
       tile('Cash to meet it · Sep-26', bn(CAP.liquidity_sep26.cash + CAP.liquidity_sep26.sti), '+ ' + bn(CAP.net_proceeds) + ' IPO · ' + bn(CAP.liquidity_sep26.revolver_avail) + ' revolver')
     ].join('');
+
+    const P = M.counterparties;
+    $('#com-cp').innerHTML = table(['Counterparty', 'What Anthropic gets', 'Amount', 'Term', 'Can Anthropic exit?'], [
+      ['Google', 'TPUs (Google chips) in Google Cloud', 'At least ' + bn(P['Google CSP']), 'To 2033', 'No'],
+      ['Amazon', 'Trainium (Amazon chips) in AWS', 'At least ' + bn(P['Amazon'], 0), 'To 2036', 'No'],
+      ['Microsoft', 'Capacity in Azure', '$47.2–49.2B', 'Nov-2026 – Jun-2033', 'No'],
+      ['Broadcom', 'Equipment leases, five years', bn(P['Broadcom leases (rent ex-int)']), 'Five years per lease', 'No (Broadcom can, if Anthropic defaults)'],
+      ['SpaceXAI', 'NVIDIA GPUs', 'Up to ' + bn(P['SpaceXAI (up to)']), 'To 2029', 'Yes, either party, 90 days notice, after initial periods (Jan and Mar 2027)'],
+      ['Lambda', 'Compute capacity', bn(P['Lambda']), '—', '$34.9B terminable today'],
+      ['Nscale', 'Compute capacity', 'Up to ' + bn(P['Nscale (up to)']), '—', 'Pays as delivered'],
+      ['<i>Outside the total</i>', '', '', '', ''],
+      ['Google', 'Additional TPUs, form not fixed', '$125–150B', '—', '—'],
+      ['AMD', 'GPUs, conditional', 'More than $20B', '—', '—']
+    ]);
 
     const parts = [ ['Contract table', M.table_by_year.total[6]], ['Short-term', M.short_term_commitments], ['Leases not commenced', M.leases_not_commenced],
                     ['Signed after Sep 30', M.post_sep30_commitments], ['Short-term, after Sep 30', M.post_sep30_short_term] ];

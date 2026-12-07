@@ -6,6 +6,10 @@ const FUN = [ ['cor','Cost of revenue (serving customers)', C.conn], ['rnd','R&D
 
 registerView({ id:'cost',
   html: `
+  ${typeof CONSENSUS === 'undefined' ? '' : sec({ t:'Costs as % of revenue — reported and consensus', s:'E = Bloomberg consensus, not company guidance',
+    b:`<div class="tw" id="cost-e"></div>`,
+    n:'Reported: 424B4 p.368. Estimates: Bloomberg (BST), local file, not part of the repository. Consensus lines are averaged separately and may not add exactly.' })}
+
   ${sec({ t:'Costs, two ways', s:'Same total. By nature = what was bought · By function = what it was for',
     ctl:`<div class="ctls">${seg('cost-l', 'Lens', [['nat','By nature'],['fun','By function']], 'fun')}${seg('cost-u', 'Show', [['usd','$'],['pct','% of revenue']], 'pct')}${perSeg('cost-p', ['A','N','Q'], 'Q')}</div>`,
     b:`<div id="cost-c"></div>`,
@@ -21,6 +25,15 @@ registerView({ id:'cost',
     n: src('quarterly P&L p.176', 'compute trends p.178', 'financial model p.151–153') })}
   `,
   init(){
+    if(typeof CONSENSUS !== 'undefined'){
+      const K = CONSENSUS, cols = ['FY25', '9M26'].concat(K.years);
+      const rep = k => [IS.A[k][2] / IS.A.rev[2] * 100, IS.N[k][1] / IS.N.rev[1] * 100];
+      const row = (label, k) => [label, ...rep(k).concat(K[k].map((v, i) => v / K.rev[i] * 100)).map(v => pct(v))];
+      $('#cost-e').innerHTML = table(['% of revenue', ...cols], [
+        ['Revenue', ...[IS.A.rev[2], IS.N.rev[1], ...K.rev].map(v => bn(v))],
+        row('Compute & infrastructure', 'compute'), row('Personnel', 'people'), row('Sales, marketing & partners', 'smp'),
+        row('Other operating & admin', 'other'), row('Bartz settlement', 'bartz'), row('GAAP operating margin', 'oi') ], new Set([3, 4]));
+    }
     let lens = 'fun', unit = 'pct', p = 'Q', blk = null;
     const draw = () => {
       const pp = p === 'Q' && lens === 'fun' ? 'H' : p;

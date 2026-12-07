@@ -23,3 +23,9 @@ table.pl tr.o td{color:var(--mu);font-size:11px}
 table.pl tr.o td:first-child{padding-left:22px}
 table.pl tr.h td{background:var(--ice);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--steel)}
 .neg{color:var(--neg)}
+
+/* page headline */
+.lead{font-size:16px;font-weight:700;color:var(--navy);line-height:1.45;margin:0 0 16px}
+
+/* Commitments: counterparty table is text, not numbers */
+#com-cp th, #com-cp td { text-align:left !important; white-space:normal; }

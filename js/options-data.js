@@ -57,11 +57,11 @@ export const EST_STORE = {
     name: "Uber Technologies, Inc.", currency: "USD", snapshot: "2026-11-04", lastActual: 2025,
     consensusAsOf: "2026-09-10", consensusFrom: "bbg",
     summit: {
-      2024: { rev: 43978, ebitda: 6484, earnings: 3970, shares: 2141.426 },
-      2025: { rev: 52017, ebitda: 8730, earnings: 5237, shares: 2106.011 },
-      2026: { rev: 58170.57, ebitda: 11458.753, earnings: 6909.919, shares: 2029.821 },
-      2027: { rev: 70385.946, ebitda: 14677.97, earnings: 9293.306, shares: 1989.224 },
-      2028: { rev: 84340.875, ebitda: 18239.828, earnings: 12640.46, shares: 1949.44 },
+      2024: { rev: 43978, ebitda: 6484, earnings: 3970, shares: 2154.466 },
+      2025: { rev: 52017, ebitda: 8730, earnings: 5237, shares: 2124.391 },
+      2026: { rev: 58170.57, ebitda: 11458.75, earnings: 6909.92, shares: 2029.821 },
+      2027: { rev: 70385.95, ebitda: 14677.97, earnings: 9293.31, shares: 1989.224 },
+      2028: { rev: 84340.88, ebitda: 18239.83, earnings: 12640.46, shares: 1949.44 },
     },
     // Bloomberg consensus straight from BBG_CONSENSUS.txt, ALL YEARS — history
     // included. It has to be all-or-nothing: the archive carries GAAP lines while

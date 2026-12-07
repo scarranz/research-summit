@@ -55,6 +55,8 @@ import { snSetup } from './results-data/sn-setup.js';
 import { tsmResults } from './results-data/tsm.js';
 import { tsmSetup } from './results-data/tsm-setup.js';
 import { nvdaResults } from './results-data/nvda.js';
+import { tplResults } from './results-data/tpl.js';
+import { tplSetup } from './results-data/tpl-setup.js';
 import { SUMMIT_MUTE } from './viz-palette.js';
 
 var RESULTS_DATA = {
@@ -96,7 +98,9 @@ var RESULTS_DATA = {
   DHR_SETUP: dhrSetup,
   SPCX: spcxResults,
   SN: snResults,
-  SN_SETUP: snSetup
+  SN_SETUP: snSetup,
+  TPL_SETUP: tplSetup,
+  TPL: tplResults
 };
 
 // Register a dataset at runtime, so a caller can compose one and get the whole engine — every

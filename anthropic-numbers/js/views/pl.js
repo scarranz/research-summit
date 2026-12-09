@@ -11,12 +11,12 @@ const PL_ROWS = [
 
 registerView({ id:'pl',
   html: `
-  ${sec({ t:'Income statement — GAAP', s:'Stock comp and donations stay in. Below the line, two non-cash marks dominate',
+  ${sec({ t:'Income statement — GAAP', h:['Operating income turned positive in 2Q26 (+$1.0B) and went back to −$0.6B in 3Q26.', 'Personnel includes stock comp and Other operating & admin includes donations paid in shares: neither is cash.', 'Below operating income, the Amazon notes revaluation drives the net loss, and it is non-cash.'], s:'Stock comp and donations stay in. Below the line, two non-cash marks dominate',
     ctl:`<div class="ctls">${perSeg('pl-p', ['A','N','Q'], 'Q')}${seg('pl-u', 'Show', [['usd','$M'],['pct','% of revenue']], 'usd')}</div>`,
     b:`<div class="tw" id="pl-t"></div>`,
     n: src('statements of operations p.368', 'quarterly P&L and stock comp p.176', 'donation matching p.179', 'other income p.399') })}
 
-  ${sec({ t:'From operating income to net loss', s:'Pick a period',
+  ${sec({ t:'From operating income to net loss', h:['9M26: operating loss −$1.3B, net loss −$104.0B.', 'The gap is mostly the Amazon notes revaluation: the notes are booked at what Anthropic\'s shares are worth, so a higher valuation shows up as a loss.', 'Interest income on the cash raised added $2.4B in 9M26.'], s:'Pick a period',
     ctl:`<div class="ctls">${perSeg('pl-bp', ['A','N','Q'], 'N', 'View')}<div><span class="ctl-l">Period</span><select id="pl-bs" class="fbg" style="padding:6px 10px;font:600 12px Inter"></select></div></div>`,
     b:`<div class="srow" id="pl-bk" style="margin-bottom:16px"></div><div class="leg" id="pl-bl"></div><div class="ch-wrap"><canvas id="pl-bc"></canvas></div>
        <details class="tbl"><summary>Data table</summary><div class="tw" id="pl-bt"></div></details>`,
@@ -33,7 +33,7 @@ registerView({ id:'pl',
         const s = u === 'pct' ? pct(v / rev[i] * 100) : num(v); return v < 0 ? `<span class="neg">${s}</span>` : s; };
       const rows = PL_ROWS.map(([kind, label, k]) => kind === 'h'
         ? `<tr class="h"><td colspan="${L.length + 1}">${label}</td></tr>`
-        : `<tr class="${kind}"><td>${label}</td>${val(k, p).map((x, i) => `<td>${cell(x, i)}</td>`).join('')}</tr>`).join('');
+        : `<tr class="${kind}"><td>${label}${info(label)}</td>${val(k, p).map((x, i) => `<td>${cell(x, i)}</td>`).join('')}</tr>`).join('');
       $('#pl-t').innerHTML = `<table class="pl"><thead><tr><th>${u === 'pct' ? '% of revenue' : '$ millions'}</th>${L.map(l => `<th>${l}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
     };
     pills('#pl-p', x => { p = x; drawT(); });
@@ -55,7 +55,7 @@ registerView({ id:'pl',
       $('#pl-bk').innerHTML = [ tile('Operating income', bn(vals.oi), pct(vals.oi / rev * 100) + ' of revenue'),
         tile('Non-cash marks', bn(vals.fv + vals.oth), 'Notes revaluation + partner financing'),
         tile('Net income', bn(vals.ni), pct(vals.ni / rev * 100) + ' of revenue') ].join('');
-      $('#pl-bl').innerHTML = steps.map(([, l, c]) => `<span class="li"><span class="ls" style="background:${c}"></span>${l}</span>`).join('');
+      $('#pl-bl').innerHTML = steps.map(([, l, c]) => `<span class="li"><span class="ls" style="background:${c}"></span>${l}${info(l)}</span>`).join('');
       if(chart) chart.destroy();
       chart = new Chart($('#pl-bc'), { type:'bar', data:{ labels:steps.map(s => s[1]),
         datasets:[{ data:bars, backgroundColor:steps.map(s => s[2]), borderRadius:3, maxBarThickness:70 }] },

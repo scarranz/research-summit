@@ -3,14 +3,14 @@ registerView({ id:'val',
   html: `
   <div class="srow" id="val-k"></div>
 
-  ${sec({ t:'Multiples at $83', s:'Our arithmetic on reported numbers. No forecasts',
+  ${sec({ t:'Multiples at $83', h:['At $83, enterprise value is about $1.27T: about 36× LTM revenue.', 'On 3Q26 revenue × 4 the multiple is about 19×.', 'Our arithmetic on reported numbers; no forecast.'], s:'Our arithmetic on reported numbers. No forecasts',
     ctl:`<div class="ctls">${seg('val-s', 'Shares', [['out','Outstanding'],['fd','Fully diluted']], 'fd')}</div>`,
     b:`<div id="val-c"></div>`,
     n: src('share table p.37', 'capitalization p.143', 'quarterly P&L p.176', 'opex by function p.401') + ' + earlier prospectus (6M). ' +
        tip('EV', 'Enterprise value: market value of the shares less cash and short-term investments after the IPO ($232.4B, as adjusted). The Amazon rollover notes are counted as shares in "fully diluted", not as debt.') + ' · ' +
        tip('×4', 'One quarter annualized. Arithmetic, not a forecast.') })}
 
-  ${sec({ t:'Revenue the price needs, at a given multiple', s:'EV ÷ multiple, against what Anthropic books today',
+  ${sec({ t:'Revenue the price needs, at a given multiple', h:['At 30× revenue, today\'s run-rate already covers the price.', 'At 10×, the price needs about $127B of revenue, about 1.9× the 3Q26 run-rate.', 'The multiples are reference points, not a view.'], s:'EV ÷ multiple, against what Anthropic books today',
     b:`<div class="tw" id="val-t"></div>`,
     n: 'Our arithmetic. EV on fully diluted shares. The multiples are reference points, not a view.' })}
   `,

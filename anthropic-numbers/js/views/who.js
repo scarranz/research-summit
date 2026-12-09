@@ -3,11 +3,11 @@ registerView({ id:'who',
   html: `
   <div class="srow" id="who-k"></div>
 
-  ${sec({ t:'Compute committed, by partner', s:'Fixed or "up to" dollars; AMD and the extra Google TPUs have no fixed amount',
+  ${sec({ t:'Compute committed, by partner', h:['The largest: Broadcom ($161.2B of leases), Google ($121.3B+), SpaceXAI (up to $120.5B) and Amazon ($110B+).', 'AMD and the extra Google TPUs have no fixed amount, so they are not in the chart.', 'SpaceXAI can be cancelled on 90 days notice after its initial periods (Jan and Mar 2027).'], s:'Fixed or "up to" dollars; AMD and the extra Google TPUs have no fixed amount',
     b:`<div id="who-c"></div>`,
     n: src('compute arrangements p.190–192') })}
 
-  ${sec({ t:'Every role each partner plays', s:'Supplier · funder · sales channel',
+  ${sec({ t:'Every role each partner plays', h:['Amazon, Google and Microsoft sell Anthropic compute, invest in it and sell Claude.', 'NVIDIA buys $10.0B in the private placement; no direct compute contract is disclosed.', 'The company lists these overlapping roles as a conflict-of-interest risk.'], s:'Supplier · funder · sales channel',
     b:`<div class="tw" id="who-t"></div>`,
     n: src('compute arrangements p.190–192', 'NPAs p.183–188 & p.404', 'AMD put p.392', 'private placement p.1', 'cloud platforms p.226', 'revenue via clouds p.73') + '. ' +
        tip('NPA', 'Note purchase agreement: a partner\'s commitment to lend (convertible notes) or buy stock when Anthropic asks, subject to conditions.') + ' · ' +

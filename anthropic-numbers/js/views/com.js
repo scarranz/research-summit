@@ -3,16 +3,16 @@ registerView({ id:'com',
   html: `
   <div class="srow" id="com-k"></div>
 
-  ${sec({ t:'Who it is with', s:'Contracts the prospectus names. They do not add up to $900.9B: the rest is not itemized',
+  ${sec({ t:'Who it is with', h:['Anthropic cannot exit the Google, Amazon, Microsoft or Broadcom contracts.', 'SpaceXAI and most of Lambda can be terminated; Nscale pays as delivered.', '$186.2B of the $900.9B is terminable or contingent, with no breakdown by supplier.'], s:'Contracts the prospectus names. They do not add up to $900.9B: the rest is not itemized',
     b:`<div class="tw" id="com-cp"></div>`,
     n: src('commitments p.189–190') + '. ' + tip('Terminable or contingent', 'The company does not say how much of the $186.2B belongs to each supplier.') + ': $186.2B of the total, no breakdown by supplier.' })}
 
-  ${sec({ t:'What the $900.9B is', s:'Only $320B has a year-by-year schedule; the rest is leases not started and contracts signed after Sep 30',
+  ${sec({ t:'What the $900.9B is', h:['Only $320B has a year-by-year schedule; $451.2B are leases signed but not yet started.', '$451.6B falls before 2031; nearly all the rest between 2031 and 2045.', 'Of the $70.7B due in the next 12 months, only $4.2B can be cancelled or depends on the supplier.'], s:'Only $320B has a year-by-year schedule; the rest is leases not started and contracts signed after Sep 30',
     b:`<div id="com-a"></div>`,
     n: src('commitments p.189–190') + '. ' + tip('Leases not commenced', 'Data-center and equipment leases signed but not yet started: no asset or liability on the balance sheet until the capacity is delivered.') + ' · ' +
        tip('Short-term', 'Compute commitments under one year, not in the contractual table.') })}
 
-  ${sec({ t:'When the $320B table falls due', s:'Against what the company earns today',
+  ${sec({ t:'When the $320B table falls due', h:['From 2028, each year\'s payments in this table exceed LTM revenue ($35.3B).', 'The table excludes leases not yet started and contracts signed after Sep 30, so the real yearly amounts are higher.', 'LTM revenue is shown for scale only, not as a forecast.'], s:'Against what the company earns today',
     ctl:`<div class="ctls">${seg('com-u', 'Show', [['type','By type'],['tot','Total vs revenue']], 'tot')}</div>`,
     b:`<div id="com-y"></div>`,
     n: src('contractual obligations p.189–190', 'statements of operations p.368') + '. 2026 = Oct–Dec only. LTM revenue = Oct 2025 – Sep 2026, shown for scale (not a forecast).' })}

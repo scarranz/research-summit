@@ -124,8 +124,8 @@ function chartBlock(root, cfg){
 }
 
 function legend(el, items, hidden, onToggle){
-  el.innerHTML = items.map(it => `<span class="li${hidden.has(it.key)?' off':''}" data-k="${it.key}"><span class="${it.type==='line'?'ll':'ls'}" style="background:${it.dash ? 'repeating-linear-gradient(90deg,'+it.color+' 0 4px,transparent 4px 7px)' : (it.est ? it.color+'66' : it.color)}"></span>${it.label}</span>`).join('');
-  el.querySelectorAll('.li').forEach(n => n.onclick = () => { const k = n.dataset.k; hidden.has(k) ? hidden.delete(k) : hidden.add(k); onToggle(); });
+  el.innerHTML = items.map(it => `<span class="li${hidden.has(it.key)?' off':''}" data-k="${it.key}"><span class="${it.type==='line'?'ll':'ls'}" style="background:${it.dash ? 'repeating-linear-gradient(90deg,'+it.color+' 0 4px,transparent 4px 7px)' : (it.est ? it.color+'66' : it.color)}"></span>${it.label}${typeof info === 'function' ? info(it.label) : ''}</span>`).join('');
+  el.querySelectorAll('.li').forEach(n => n.onclick = e => { if(e.target.closest('.ii')) return; const k = n.dataset.k; hidden.has(k) ? hidden.delete(k) : hidden.add(k); onToggle(); });
 }
 
 function table(cols, rows, est){
@@ -135,6 +135,6 @@ function table(cols, rows, est){
 }
 
 /* Section shell: title, one-line subtitle, optional controls, body, source note */
-const sec = (o) => `<section class="card"${o.id ? ` id="${o.id}"` : ''}><div class="ch"><div><div class="ct">${o.t}</div>${o.s ? `<div class="cs">${o.s}</div>` : ''}</div>${o.ctl || ''}</div><div class="cb">${o.b}</div>${o.n ? `<div class="snote">${o.n}</div>` : ''}</section>`;
+const sec = (o) => `<section class="card"${o.id ? ` id="${o.id}"` : ''}><div class="ch"><div><div class="ct">${o.t}</div>${o.s ? `<div class="cs">${o.s}</div>` : ''}</div>${o.ctl || ''}</div><div class="cb">${o.h ? `<div class="hl"><div class="hk">What to see</div><ul>${o.h.map(x => `<li>${x}</li>`).join('')}</ul></div>` : ''}${o.b}</div>${o.n ? `<div class="snote">${o.n}</div>` : ''}</section>`;
 const tile = (l, v, s) => `<div class="sc"><div class="sl">${l}</div><div class="sv">${v}</div><div class="ss">${s}</div></div>`;
 const seg = (id, label, opts, active) => `<div><span class="ctl-l">${label}</span><div class="fbg" id="${id}">${opts.map(([v,t]) => `<button class="fb${v===active?' active':''}" data-v="${v}">${t}</button>`).join('')}</div></div>`;

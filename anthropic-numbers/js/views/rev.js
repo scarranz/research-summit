@@ -3,15 +3,15 @@ const REV_4Q24 = 197;   // 3 months to Dec 31 2024, 424B4 p.79 (needed for LTM S
 
 registerView({ id:'rev',
   html: `
-  ${sec({ t:'Revenue', s:'Toggle the period and the cut',
+  ${sec({ t:'Revenue', h:['79% of 9M26 revenue is pay-per-use (tokens): it drops as soon as customers use less. Subscriptions are 21%.', 'Quarterly revenue grew about 12× in a year (3Q25 $1.4B → 3Q26 $17.0B).', 'The mix and the US/international split are only disclosed for full years and nine-month periods.'], s:'Toggle the period and the cut',
     ctl:`<div class="ctls">${perSeg('rev-p', ['A','N','Q'], 'Q')}${seg('rev-v', 'Show', [['tot','Total'],['mix','Tokens vs subscriptions'],['geo','US vs international'],['gr','Growth']], 'tot')}</div>`,
     b:`<div id="rev-c"></div>`,
     n: src('quarterly P&L p.176', 'revenue by type and region p.387', 'Q4 2024 revenue p.79') + '. Mix and region are not disclosed by quarter.' })}
 
-  ${sec({ t:'Who pays', b:`<div class="srow" id="rev-k" style="grid-template-columns:repeat(3,1fr)"></div>`,
+  ${sec({ t:'Who pays', h:['11,900+ customers spend over $100K a year (950 a year earlier); last year\'s customers now spend ~9× more (NRR ~900%).', 'No customer is above 10% of revenue; 44% of revenue is billed through AWS, Google Cloud or Azure.', 'Contracted revenue not yet recognized (RPO) is $13.8B, less than one quarter of sales: little revenue is locked in.'], b:`<div class="srow" id="rev-k" style="grid-template-columns:repeat(3,1fr)"></div>`,
     n: src('customers & NRR p.152', 'top customers p.72', 'cloud marketplaces p.73', 'RPO p.387') })}
 
-  ${sec({ t:'What to discount', b:`<div class="so" id="rev-w"></div>`,
+  ${sec({ t:'What to discount', h:['Price cuts took $600M off 3Q26 revenue; usage grew more than enough to offset it.', '5–7% of 9M26 revenue came from customers breaking the usage policy; the company expects that share to decline after tighter enforcement in Aug–Sep 2026.', 'Over 80% of 3Q26 revenue came from model versions released in the prior six months: revenue depends on keeping new models coming.'], b:`<div class="so" id="rev-w"></div>`,
     n: src('price changes p.178', 'policy violations p.162', 'model releases p.160') })}
   `,
   init(){

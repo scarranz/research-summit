@@ -3,7 +3,7 @@ registerView({ id:'dil',
   html: `
   <div class="srow" id="dil-k"></div>
 
-  ${sec({ t:'From outstanding to fully diluted', s:'Every share that exists or is owed as of the IPO',
+  ${sec({ t:'From outstanding to fully diluted', h:['13.2B shares outstanding after the IPO; 18.1B fully diluted (+37%).', 'At $83, the fully diluted market value is about $1.5T.', 'The IPO also triggers a $14.7B stock comp charge in 4Q26 for RSUs that vest at listing.'], s:'Every share that exists or is owed as of the IPO',
     ctl:`<div class="ctls">${seg('dil-u', 'Show', [['sh','Shares'],['usd','$ at $83']], 'sh')}</div>`,
     b: bridgeBox('dil-b'),
     n: src('capitalization and share table p.34–37', 'shares outstanding p.133') + '. ' +
@@ -11,11 +11,11 @@ registerView({ id:'dil',
        tip('Amazon rollover notes', 'Amazon notes beyond its ownership cap: they stay as notes after the IPO and convert later. Not in the 13.2B.') + ' · ' +
        tip('Options (net)', 'Treasury method: 1.77B options at a $2.91 average strike, less shares bought back with the $5.2B exercise cash at $83.') })}
 
-  ${sec({ t:'Not in any count: the Public Benefit framework', s:'Up to +2% of shares each time the price holds 50% above the last milestone',
+  ${sec({ t:'Not in any count: the Public Benefit framework', h:['The board can issue up to 2% more shares to the Public Benefit Fund each time the price rises 50% above the last milestone.', 'These shares are not in any share count today.', 'Three milestones would add about 6% to the fully diluted count.'], s:'Up to +2% of shares each time the price holds 50% above the last milestone',
     b:`<div class="tw" id="dil-p"></div>`,
     n: src('public benefit issuances p.25 & p.161') + '. Board discretion. A milestone needs the close above the threshold on 90 of the last 120 trading days. Our arithmetic; base = shares + options + RSUs + convertibles + fund shares (≈ fully diluted).' })}
 
-  ${sec({ t:'Stock comp', s:'Paid in shares, so it costs dilution rather than cash',
+  ${sec({ t:'Stock comp', h:['Stock comp was 71% of revenue in FY23 and 50% in FY24; 6% in 3Q26.', 'Paid in shares: no cash leaves, but the share count grows.', '$24.1B of unvested RSUs are still to be expensed over about two years, on top of the $14.7B at the IPO.'], s:'Paid in shares, so it costs dilution rather than cash',
     ctl:`<div class="ctls">${perSeg('dil-sp', ['A','N','Q'], 'A')}</div>`,
     b:`<div id="dil-s"></div>`,
     n: src('stock comp p.176', 'RSU settlement p.35 & p.194', 'unrecognized stock comp p.40') })}

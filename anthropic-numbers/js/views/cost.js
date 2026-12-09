@@ -6,21 +6,21 @@ const FUN = [ ['cor','Cost of revenue (serving customers)', C.conn], ['rnd','R&D
 
 registerView({ id:'cost',
   html: `
-  ${typeof CONSENSUS === 'undefined' ? '' : sec({ t:'Costs as % of revenue — reported and consensus', s:'E = Bloomberg consensus, not company guidance',
+  ${typeof CONSENSUS === 'undefined' ? '' : sec({ t:'Costs as % of revenue — reported and consensus', h:[`Consensus has compute at ${pct(CONSENSUS.compute[0] / CONSENSUS.rev[0] * 100)} of revenue in ${CONSENSUS.years[0]} (${pct(IS.N.compute[1] / IS.N.rev[1] * 100)} in 9M26) and ${pct(CONSENSUS.compute[1] / CONSENSUS.rev[1] * 100)} in ${CONSENSUS.years[1]}.`, `Consensus operating margin: ${pct(CONSENSUS.oi[0] / CONSENSUS.rev[0] * 100)} in ${CONSENSUS.years[0]}, ${pct(CONSENSUS.oi[1] / CONSENSUS.rev[1] * 100)} in ${CONSENSUS.years[1]}.`, 'Bloomberg consensus, not company guidance.'], s:'E = Bloomberg consensus, not company guidance',
     b:`<div class="tw" id="cost-e"></div>`,
     n:'Reported: 424B4 p.368. Estimates: Bloomberg (BST), local file, not part of the repository. Consensus lines are averaged separately and may not add exactly.' })}
 
-  ${sec({ t:'Costs, two ways', s:'Same total. By nature = what was bought · By function = what it was for',
+  ${sec({ t:'Costs, two ways', h:['By function (what it was for): serving customers cost 14% of revenue in 3Q26; training and research (R&D) 56%.', 'By nature (what was bought): compute is the largest cost, 57% of revenue in 9M26, split between serving customers and training.', 'Cloud partner fees sit in Sales & marketing, not in cost of revenue: the gross margin does not include them.'], s:'Same total. By nature = what was bought · By function = what it was for',
     ctl:`<div class="ctls">${seg('cost-l', 'Lens', [['nat','By nature'],['fun','By function']], 'fun')}${seg('cost-u', 'Show', [['usd','$'],['pct','% of revenue']], 'pct')}${perSeg('cost-p', ['A','N','Q'], 'Q')}</div>`,
     b:`<div id="cost-c"></div>`,
     n: src('statements of operations p.368', 'quarterly P&L p.176', 'opex by function p.401') + ' + earlier prospectus (six months to Jun 30 2026). By function, Q1 and Q2 are not separable: "Quarterly" shows H1 + Q3.' })}
 
-  ${sec({ t:'Margins', s:'Serving customers is profitable; training is what costs',
+  ${sec({ t:'Margins', h:['Gross margin went from 44% in 3Q25 to 86% in 3Q26.', 'R&D is what separates the gross margin from the operating margin: 56% of revenue in 3Q26.', 'The company warns margins may compress when new compute comes online and as short-term compute rises.'], s:'Serving customers is profitable; training is what costs',
     ctl:`<div class="ctls">${perSeg('cost-mp', ['A','N','H'], 'H')}</div>`,
     b:`<div id="cost-m"></div>`,
     n: src('opex by function p.401', 'quarterly P&L p.176') + ' + earlier prospectus (6M). Gross margin = revenue less cost of revenue.' })}
 
-  ${sec({ t:'Compute is bought in blocks', s:'Contracted 12–18 months ahead; overflow bought short term, at a premium',
+  ${sec({ t:'Compute is bought in blocks', h:['Compute is contracted 12–18 months ahead; demand above that is bought short term at a significantly higher cost.', 'Short-term compute was $5.0B of $9.9B in 3Q26 (9M26: $6.5B).', 'That is why revenue per $1 of compute fell in 3Q26 vs 2Q26.'], s:'Contracted 12–18 months ahead; overflow bought short term, at a premium',
     b:`<div class="srow" id="cost-k" style="margin-bottom:18px"></div><div id="cost-x"></div>`,
     n: src('quarterly P&L p.176', 'compute trends p.178', 'financial model p.151–153') })}
   `,
@@ -28,7 +28,7 @@ registerView({ id:'cost',
     if(typeof CONSENSUS !== 'undefined'){
       const K = CONSENSUS, cols = ['FY25', '9M26'].concat(K.years);
       const rep = k => [IS.A[k][2] / IS.A.rev[2] * 100, IS.N[k][1] / IS.N.rev[1] * 100];
-      const row = (label, k) => [label, ...rep(k).concat(K[k].map((v, i) => v / K.rev[i] * 100)).map(v => pct(v))];
+      const row = (label, k) => [label + info(label), ...rep(k).concat(K[k].map((v, i) => v / K.rev[i] * 100)).map(v => pct(v))];
       $('#cost-e').innerHTML = table(['% of revenue', ...cols], [
         ['Revenue', ...[IS.A.rev[2], IS.N.rev[1], ...K.rev].map(v => bn(v))],
         row('Compute & infrastructure', 'compute'), row('Personnel', 'people'), row('Sales, marketing & partners', 'smp'),

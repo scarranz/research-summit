@@ -14,16 +14,16 @@ registerView({ id:'bs',
   html: `
   <div class="srow" id="bs-k" style="grid-template-columns:repeat(3,1fr)"></div>
 
-  ${sec({ t:'What it owns vs what it owes', s:'Equity is negative because the Amazon notes are booked at what the shares are worth',
+  ${sec({ t:'What it owns vs what it owes', h:['Sep-26: $131.8B of cash and short-term investments.', 'The Amazon notes are the largest liability because they are booked at what the shares are worth, not at the $6.2B principal owed.', 'That mark is why equity is negative before the IPO.'], s:'Equity is negative because the Amazon notes are booked at what the shares are worth',
     ctl:`<div class="ctls">${seg('bs-s', 'Show', [['own','Assets'],['owe','Liabilities & equity']], 'owe')}</div>`,
     b:`<div id="bs-c"></div>`,
     n: src('balance sheets p.366', 'accrued detail p.399') + ' · Jun-26: earlier prospectus. Preferred stock sits between liabilities and equity until the IPO converts it.' })}
 
-  ${sec({ t:'Condensed balance sheet', s:'$ millions · last column = Q3 alone (Sep less Jun)',
+  ${sec({ t:'Condensed balance sheet', h:['The last column is Q3 alone (Sep less Jun).', 'Payables and accrued rose $4.0B in Q3, which helped cash.', 'Preferred stock sits outside equity until the IPO converts it.'], s:'$ millions · last column = Q3 alone (Sep less Jun)',
     b:`<div class="tw" id="bs-t"></div>`,
     n: src('balance sheets p.366') + ' · Jun-26: earlier prospectus (six months to Jun 30 2026).' })}
 
-  ${sec({ t:'After the IPO', s:'Preferred converts to common; part of the Amazon notes converts; IPO cash comes in',
+  ${sec({ t:'After the IPO', h:['IPO money takes cash and short-term investments to $232.4B.', 'Preferred converts to common and part of the Amazon notes converts: equity becomes +$128.9B.', '$109.7B of Amazon notes stay as a liability and keep moving with the share price.'], s:'Preferred converts to common; part of the Amazon notes converts; IPO cash comes in',
     b:`<div id="bs-p"></div>`,
     n: src('capitalization p.142–143') + '. ' + tip('Pro forma', 'As if the IPO-day conversions had happened on Sep 30 2026: preferred → common, 292.8M Amazon note shares, RSU settlement.') + ' · ' +
        tip('As adjusted', 'Pro forma plus the net IPO proceeds.') + ' · ' +

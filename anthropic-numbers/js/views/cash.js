@@ -3,12 +3,12 @@ registerView({ id:'cash',
   html: `
   <div class="srow" id="cash-k"></div>
 
-  ${sec({ t:'Where the cash came from', s:'Operations started paying in 2026; the war chest is investor money',
+  ${sec({ t:'Where the cash came from', h:['Operations generated $6.6B of cash in 9M26, after using cash every year through 2025.', 'Most of the cash on hand came from investors (preferred stock, notes), not from operations.', 'The company expects significant net cash use for the foreseeable future as it pays upfront for its own infrastructure.'], s:'Operations started paying in 2026; the war chest is investor money',
     ctl:`<div class="ctls">${perSeg('cash-p', ['A','N'], 'A')}</div>`,
     b:`<div id="cash-c"></div>`,
     n: src('statements of cash flows p.373–374') + '. Quarterly cash flow is not disclosed; the earlier prospectus\'s six-month statement is not in our sources yet.' })}
 
-  ${sec({ t:'From net loss to operating cash', s:'Almost all of the loss is non-cash',
+  ${sec({ t:'From net loss to operating cash', h:['A −$104B net loss became +$6.6B of operating cash in 9M26.', 'Added back because none is cash: the Amazon notes revaluation, stock comp ($3.3B) and donations in shares ($2.1B).', 'Treating stock comp and donations as if paid in cash, 9M26 free cash flow would be −$1.7B (our arithmetic).'], s:'Almost all of the loss is non-cash',
     ctl:`<div class="ctls">${perSeg('cash-bp', ['A','N'], 'N', 'View')}<div><span class="ctl-l">Period</span><select id="cash-bs" class="fbg" style="padding:6px 10px;font:600 12px Inter"></select></div></div>`,
     b: bridgeBox('cash-b'),
     n: src('statements of cash flows p.373') + '. ' + tip('Working capital', 'Receivables, prepaid, payables and accrued (incl. amounts owed to cloud partners), lease liabilities, deferred revenue.') + ' · ' +

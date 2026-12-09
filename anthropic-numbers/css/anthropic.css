@@ -29,3 +29,16 @@ table.pl tr.h td{background:var(--ice);font-size:10px;font-weight:700;text-trans
 
 /* Commitments: counterparty table is text, not numbers */
 #com-cp th, #com-cp td { text-align:left !important; white-space:normal; }
+
+/* "What to see" box at the top of a section (sec({h:[…]})) */
+.hl{border-left:3px solid var(--steel);background:var(--pale);border-radius:0 8px 8px 0;padding:9px 13px;margin:0 0 14px}
+.hl .hk{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--mu);margin-bottom:4px}
+.hl ul{margin:0;padding-left:16px}
+.hl li{font-size:12.5px;line-height:1.55;color:var(--text)}
+/* ⓘ next to a legend item or row label: hover shows what the line is */
+.ii{display:inline-block;border:none;margin-left:3px;color:var(--steel);font-size:11px;line-height:1;cursor:help}
+.ii:hover::after{left:auto;right:-8px}
+/* hover text is drawn by one floating box (helpers.js) so tables and scroll areas never clip it */
+.tip:hover::after{display:none}
+#tipbox{position:fixed;z-index:999;max-width:300px;background:var(--navy);color:#fff;font-size:11.5px;line-height:1.5;padding:8px 10px;
+  border-radius:7px;box-shadow:0 6px 18px rgba(30,39,51,.25);pointer-events:none;display:none}

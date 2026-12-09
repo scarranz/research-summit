@@ -3,10 +3,10 @@ registerView({ id:'ov',
   html: `
   <div class="srow" id="ov-tiles" style="grid-template-columns:repeat(3,1fr)"></div>
 
-  ${sec({ t:'What stands out', b:`<div class="so" id="ov-so" style="grid-template-columns:repeat(3,1fr)"></div>`,
+  ${sec({ t:'What stands out', h:['Quarterly revenue went from $1.4B in 3Q25 to $17.0B in 3Q26.', 'Serving customers already makes money (86% gross margin); training the next models (R&D) takes 56% of revenue.', 'The 9M26 net loss is mostly a non-cash mark on the Amazon notes; operations generated $6.6B of cash.'], b:`<div class="so" id="ov-so" style="grid-template-columns:repeat(3,1fr)"></div>`,
     n: src('quarterly P&L p.176', 'cost by function p.401 + earlier prospectus (6M)', 'statements of operations p.368', 'commitments p.189–190', 'share table p.37') + '. Click an item to open its page.' })}
 
-  ${sec({ t:'Revenue vs total costs', s:'GAAP — stock comp and donations included',
+  ${sec({ t:'Revenue vs total costs', h:['Costs exceeded revenue every quarter through 1Q26; in 2Q26 revenue passed costs for the first time (operating income +$1.0B).', '3Q26 fell back to −$0.6B: $5.0B of short-term compute and $2.0B of donations in shares.', 'GAAP: stock comp and donations are counted as costs.'], s:'GAAP — stock comp and donations included',
     ctl:`<div class="ctls">${perSeg('ov-p', ['A','N','Q'], 'Q')}</div>`,
     b:`<div id="ov-c"></div>`,
     n: src('statements of operations p.368', 'quarterly P&L p.176') + '. LTM = Oct 2025 – Sep 2026 (4Q25 + 9M26).' })}

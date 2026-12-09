@@ -14,14 +14,12 @@
 <link rel="stylesheet" href="css/sidebar.css">
 <link rel="stylesheet" href="css/topbar.css">
 <link rel="stylesheet" href="css/market-analysis.css">
-<link rel="stylesheet" href="css/hedge-funds.css">
 <link rel="stylesheet" href="css/companies.css">
 <link rel="stylesheet" href="css/investment.css">
 <link rel="stylesheet" href="css/overview.css">
 <link rel="stylesheet" href="css/avgo.css">
 <link rel="stylesheet" href="css/semi-map.css">
 <link rel="stylesheet" href="css/team.css">
-<link rel="stylesheet" href="css/fund-returns.css">
 <link rel="stylesheet" href="css/covered-calls.css">
 <link rel="stylesheet" href="css/portfolio-metrics.css">
 <link rel="stylesheet" href="css/derivatives.css">
@@ -63,14 +61,8 @@
   </nav>
   <nav class="snav">
     <button class="ntb nav-item" data-tab="rot" data-page="market-analysis" onclick="switchTab('rot')"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>Market Analysis</button>
-    <button class="ntb nav-item" data-tab="inv" data-page="hedge-funds" onclick="switchTab('inv')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1.5a4.5 4.5 0 0 1 7-3.7"/><circle cx="17" cy="10" r="2.6"/><path d="M14 20v-1a3.6 3.6 0 0 1 6.5-2.1"/></svg>Hedge Funds</button>
     <button class="ntb nav-item" data-tab="team" data-page="team" onclick="switchTab('team')"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Team</button>
-    <button class="ntb nav-item" data-tab="ret" data-page="fund-returns" onclick="switchTab('ret')"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M19 9l-5 5-4-4-3 3"/></svg>Return Analysis</button>
     <button class="ntb nav-item" data-tab="der" data-page="derivatives" onclick="switchTab('der')"><svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>Derivatives</button>
-  </nav>
-  <div class="snav-lbl">Pipeline</div>
-  <nav class="snav">
-    <button class="ntb" disabled style="opacity:.55;cursor:default"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Idea Backlog</button>
   </nav>
   <div class="side-foot">
     <div class="sfnav">
@@ -261,111 +253,6 @@
   </div>
 </div>
 
-<!-- HEDGE FUNDS TAB -->
-<div id="tp-inv" class="tp">
-<div id="inv-gridview">
-  <div class="hf-maintabs">
-    <button class="hf-maintab active" data-pane="overall" onclick="hfMainTab('overall')">Overall</button>
-    <button class="hf-maintab" data-pane="superinvestors" onclick="hfMainTab('superinvestors')">Superinvestors</button>
-    <button class="hf-maintab" data-pane="resources" onclick="hfMainTab('resources')">Resources</button>
-  </div>
-
-  <div class="hf-mainpane active" data-pane="overall">
-    <div class="sechdr" style="margin-bottom:18px">
-      <span class="sect">Cumulative Return vs S&amp;P 500 &mdash; 2015&ndash;2025</span>
-      <div style="display:flex;align-items:center;gap:14px">
-        <span class="secn">Four managers benchmarked to the index</span>
-        <label class="hf-chart-toggle" title="Show or hide the chart">
-          <input type="checkbox" id="chart-toggle" checked onchange="toggleChartVisibility(this.checked)">
-          <span class="hf-chart-toggle-track"><span class="hf-chart-toggle-thumb"></span></span>
-          <span class="hf-chart-toggle-txt">Chart</span>
-        </label>
-      </div>
-    </div>
-    <div class="card" style="margin-bottom:30px" id="hf-chart-card">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
-        <div style="display:flex;align-items:center;gap:9px"><span style="font-size:12px;color:var(--mu)">Start year</span><select class="fsel" id="alpha-start" onchange="setAlphaStart(this.value)"><option>2015</option><option>2016</option><option>2017</option><option>2018</option><option>2019</option><option>2020</option><option>2021</option><option>2022</option><option>2023</option><option>2024</option><option>2025</option></select></div>
-        <div class="sb-toggle" id="alpha-toggle">
-          <button class="sb-tbtn" data-am="annual" onclick="setAlphaMode('annual')">Annual</button>
-          <button class="sb-tbtn active" data-am="cum" onclick="setAlphaMode('cum')">Cumulative</button>
-        </div>
-      </div>
-      <div class="sb-secrow" id="fund-chips" style="margin-bottom:14px"></div>
-      <div style="position:relative;height:380px"><canvas id="alphaChart"></canvas><div id="alphaStatus" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#8A93A0;font-size:13px;text-align:center;padding:20px;line-height:1.5"></div></div>
-    </div>
-    <div class="sechdr" style="margin-bottom:18px">
-      <span class="sect">Sector Exposure Across Superinvestors</span>
-      <span class="secn">Aggregate of every fund&rsquo;s disclosed top holdings, rolled up by GICS sector &mdash; hover a tile for the exact split</span>
-    </div>
-    <div class="card" style="margin-bottom:30px" id="hf-heatmap-card">
-      <div id="hf-sector-heatmap"></div>
-      <p style="margin-top:16px;font-size:11px;color:var(--mu);line-height:1.6">
-Each tile is a GICS sector, colored by the average YTD return of the companies tracked superinvestors hold there (Summit&rsquo;s own book excluded) &mdash; green means that sector&rsquo;s holdings are up on the year on average, red means down, like a stock-market heatmap. It&rsquo;s not the sector&rsquo;s market performance, just the performance of the specific names these funds happen to hold. Click a tile to see which companies make up that sector, their individual YTD, and which superinvestors hold each one.
-      </p>
-    </div>
-    <div class="sechdr" style="margin-bottom:18px">
-      <span class="sect">Superinvestor Conviction by Stock</span>
-      <span class="secn">Pick a stock Summit covers &mdash; see which superinvestors also own it and how their position size has moved over the last 12 quarters on file</span>
-    </div>
-    <div class="card" style="margin-bottom:30px" id="hf-stocklookup-card">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:16px">
-        <div style="display:flex;align-items:center;gap:9px"><span style="font-size:12px;color:var(--mu)">Stock</span><select class="fsel" id="hf-stocklookup-sel" onchange="hfStockLookupSelect(this.value)"></select></div>
-        <label class="hf-chart-toggle" title="Show or hide position-size color coding">
-          <input type="checkbox" id="hf-stocklookup-perf-toggle" checked onchange="hfStockLookupTogglePerf(this.checked)">
-          <span class="hf-chart-toggle-track"><span class="hf-chart-toggle-thumb"></span></span>
-          <span class="hf-chart-toggle-txt">Performance</span>
-        </label>
-      </div>
-      <div id="hf-stocklookup-body"></div>
-    </div>
-  </div>
-
-  <div class="hf-mainpane" data-pane="superinvestors">
-    <div class="sechdr" style="margin-bottom:18px">
-      <span class="sect">Superinvestor Holdings &amp; Performance</span>
-      <div style="display:flex;align-items:center;gap:14px">
-        <span class="secn">Holdings from the latest 13F on file (Q2 2026) &middot; click a card for the full holdings analysis</span>
-        <div class="sb-toggle" id="hf-topn-toggle">
-          <button type="button" class="sb-tbtn" data-topn="3" onclick="hfSetTopN(3)">Top 3 Concentration</button>
-          <button type="button" class="sb-tbtn active" data-topn="5" onclick="hfSetTopN(5)">Top 5 Concentration</button>
-        </div>
-        <button type="button" class="hf-showall-btn" id="hf-check13f" onclick="openCheck13FPanel()">Check for new 13Fs</button>
-        <button type="button" class="hf-showall-btn" id="hf-showall" style="display:none" onclick="showAllInvestors()">Show all</button>
-      </div>
-    </div>
-    <div class="inv-grid" id="inv-grid"></div>
-    <p style="margin-top:16px;font-size:11px;color:var(--mu);line-height:1.6">
-      Holdings: SEC 13F filings, Q2 2026 (most recent on file) &middot; Each holding&rsquo;s return is its own stock price move from Jan 1 to today, not the fund&rsquo;s overall return &middot; Fund-level returns: H1 2026 (through June 30, 2026) &middot; Buffett (BRK.B price), Ackman (PSH NAV), Tepper (Bloomberg), and Loeb (Third Point investor letters) are real, sourced figures &middot; &#x26A0; other funds&rsquo; H1 2026 returns are estimated by weighting each fund&rsquo;s disclosed 13F holdings by their actual quarterly stock performance, since none of those funds publish real-time returns
-    </p>
-    <div class="hf-res-cta">
-      <button type="button" class="hf-res-cta-btn" onclick="hfMainTab('resources')">View all Superinvestor Resources &rarr;</button>
-    </div>
-  </div>
-
-  <div class="hf-mainpane" data-pane="resources">
-    <div class="sechdr" style="margin-bottom:18px">
-      <span class="sect">Superinvestor Resources</span>
-      <div style="display:flex;align-items:center;gap:14px">
-        <span class="secn">Letters, reports &amp; commentary from every tracked fund</span>
-        <div class="sb-toggle" id="hf-res-mode-toggle">
-          <button type="button" class="sb-tbtn" data-mode="date" onclick="hfResSetMode('date')">By Date</button>
-          <button type="button" class="sb-tbtn active" data-mode="fund" onclick="hfResSetMode('fund')">By Fund</button>
-        </div>
-        <button type="button" class="hf-res-cta-btn" style="padding:7px 14px;font-size:11px" onclick="openHfAddResourcesModal()">+ Add Resources</button>
-      </div>
-    </div>
-    <div class="hf-res-searchrow">
-      <div class="hf-res-search-wrap">
-        <input type="text" id="hf-res-search" class="hf-res-search-input" placeholder="Search superinvestor&hellip;" autocomplete="off" oninput="hfResSearchInput(this.value)" onfocus="hfResSearchInput(this.value)">
-        <div class="hf-res-search-results" id="hf-res-search-results"></div>
-      </div>
-      <div id="hf-res-filter-pill"></div>
-    </div>
-    <div id="hf-res-body"><div class="im-loading">Loading&hellip;</div></div>
-  </div>
-</div>
-<div id="inv-detailview" style="display:none"></div>
-</div>
 
 <!-- TEAM TAB -->
 <div id="tp-team" class="tp">
@@ -650,11 +537,6 @@ Each tile is a GICS sector, colored by the average YTD return of the companies t
   </div>
 </div>
 
-<!-- FUND RETURNS TAB -->
-<div id="tp-ret" class="tp">
-  <div id="fr-root"></div>
-</div>
-
 <!-- DERIVATIVES TAB -->
 <div id="tp-der" class="tp">
   <div class="der-subnav">
@@ -743,9 +625,7 @@ import { loadSpectrumPage } from './js/spectrum.js';
 import { initEpsTab } from './js/eps-attribution.js';
 import { loadMarketAnalysisPage } from './js/market-analysis.js';
 import { initMarketHistoryTabs } from './js/market-history.js';
-import { loadHedgeFundsPage } from './js/hedge-funds.js';
 import { loadTeamPage } from './js/team.js';
-import { loadFundReturnsPage } from './js/fund-returns.js';
 import { loadPortfolioMetricsPage } from './js/portfolio-metrics.js';
 import { loadDerivativesPage } from './js/derivatives.js';
 import { loadBetasPage } from './js/betas.js';
@@ -796,9 +676,7 @@ async function boot() {
       // Register page loaders
       registerPageLoader('research', () => switchResearchTab('companies'));
       registerPageLoader('market-analysis', () => { loadMarketAnalysisPage(); initMarketHistoryTabs(); initEpsTab(); });
-      registerPageLoader('hedge-funds', loadHedgeFundsPage);
       registerPageLoader('team', loadTeamPage);
-      registerPageLoader('fund-returns', loadFundReturnsPage);
       registerPageLoader('portfolio', loadPortfolioMetricsPage);
       registerPageLoader('derivatives', loadDerivativesPage);
       registerPageLoader('betas', loadBetasPage);

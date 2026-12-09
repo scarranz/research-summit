@@ -526,19 +526,6 @@ async function fetchAllRows(table, build) {
   return ok(all);
 }
 
-// The portfolios the tab can show. Their database ids live here and never in
-// the committed front-end registry (the repo is public), so the front end looks
-// a portfolio up by its `code`.
-export async function fetchPortfolios() {
-  return fetchAllRows('portfolios', q => q.eq('active', true).order('display_order'));
-}
-
-// One portfolio's daily returns, from `from` (inclusive) onward.
-export async function fetchPortfolioReturns(portfolioId, from) {
-  return fetchAllRows('portfolio_daily_returns', q =>
-    q.eq('portfolio_id', portfolioId).gte('date', from || '1900-01-01').order('date'));
-}
-
 // ─── Auth ───────────────────────────────────────────────────
 
 export async function fetchUserRole(userId) {

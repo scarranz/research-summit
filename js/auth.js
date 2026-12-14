@@ -29,7 +29,9 @@ export async function sendOtp(email) {
     email,
     options: {
       shouldCreateUser: true,
-      emailRedirectTo: window.location.origin + '/login.html',
+      emailRedirectTo: (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+        ? 'https://research-summit.netlify.app/login.html'
+        : window.location.origin + '/login.html',
     },
   });
   return { error };

@@ -92,7 +92,6 @@ html, body {
 .login-step { display: none; }
 .login-step.active { display: block; }
 
-.otp-code-input { text-align: center; letter-spacing: 0.3em; font-size: 20px; font-weight: 500; }
 </style>
 </head>
 <body>
@@ -108,21 +107,17 @@ html, body {
     <div class="login-step active" id="step-email">
       <label class="login-label" for="email-input">Email address</label>
       <input class="login-input" id="email-input" type="email" placeholder="you@summit-mgmtx.com" autocomplete="email" autofocus>
-      <button class="login-btn" id="email-btn" onclick="handleSendCode()">Send sign-in code</button>
+      <button class="login-btn" id="email-btn" onclick="handleSendCode()">Send sign-in link</button>
       <div class="login-msg" id="email-msg"></div>
     </div>
 
-    <!-- Step 2: Enter code -->
-    <div class="login-step" id="step-code">
+    <!-- Step 2: Magic link sent -->
+    <div class="login-step" id="step-sent">
       <div style="text-align:center; padding: 12px 0;">
         <div style="font-size: 15px; font-weight: 500; margin-bottom: 8px;">Check your email</div>
-        <div style="font-size: 12px; color: var(--t2);">We sent a 6-digit code to <strong id="sent-email"></strong>.</div>
+        <div style="font-size: 12px; color: var(--t2);">We sent a sign-in link to <strong id="sent-email"></strong>. Click it to log in.</div>
       </div>
-      <label class="login-label" for="otp-input">Sign-in code</label>
-      <input class="login-input otp-code-input" id="otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code">
-      <button class="login-btn" id="otp-btn" onclick="handleVerifyCode()">Continue</button>
-      <div class="login-msg" id="otp-msg"></div>
-      <button class="login-btn" style="background: transparent; color: var(--t2); border: 1px solid var(--b); margin-top: 8px;" onclick="showStep('step-email')">Use a different email</button>
+      <button class="login-btn" style="background: transparent; color: var(--t2); border: 1px solid var(--b); margin-top: 20px;" onclick="showStep('step-email')">Use a different email</button>
     </div>
 
   </div>
@@ -130,10 +125,9 @@ html, body {
 
 <script src="env.js"></script>
 <script type="module">
-import { initAuth, sendOtp, verifyOtp } from './js/auth.js';
+import { initAuth, sendOtp } from './js/auth.js';
 
 window.handleSendCode = handleSendCode;
-window.handleVerifyCode = handleVerifyCode;
 window.showStep = showStep;
 
 let _pendingEmail = null;
@@ -165,42 +159,13 @@ async function handleSendCode() {
   if (error) {
     showMsg('email-msg', 'error', error.message);
     btn.disabled = false;
-    btn.textContent = 'Send sign-in code';
+    btn.textContent = 'Send sign-in link';
     return;
   }
 
   _pendingEmail = email;
   document.getElementById('sent-email').textContent = email;
-  showStep('step-code');
-  document.getElementById('otp-input').focus();
-}
-
-async function handleVerifyCode() {
-  const code = document.getElementById('otp-input').value.trim();
-  if (code.length !== 6) {
-    showMsg('otp-msg', 'error', 'Enter the 6-digit code.');
-    return;
-  }
-
-  const btn = document.getElementById('otp-btn');
-  btn.disabled = true;
-
-  const { error } = await verifyOtp(_pendingEmail, code);
-
-  if (error) {
-    showMsg('otp-msg', 'error', 'Invalid or expired code. Try again.');
-    btn.disabled = false;
-    return;
-  }
-
-  const result = await initAuth();
-
-  if (result.status === 'authenticated' || result.status === 'redirecting') {
-    window.location.href = '/index.html';
-  } else if (result.status === 'unauthorized') {
-    showMsg('otp-msg', 'error', 'This account is not authorized.');
-    btn.disabled = false;
-  }
+  showStep('step-sent');
 }
 
 function showStep(id) {
@@ -215,7 +180,6 @@ function showMsg(id, type, text) {
 }
 
 document.getElementById('email-input').addEventListener('keydown', e => { if (e.key === 'Enter') handleSendCode(); });
-document.getElementById('otp-input').addEventListener('keydown', e => { if (e.key === 'Enter') handleVerifyCode(); });
 </script>
 </body>
 </html>

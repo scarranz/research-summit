@@ -17,7 +17,6 @@
   --t: #1a1a18;
   --t2: #6b6860;
   --t3: #a8a49e;
-  --green: #2d6a4f;
   --red: #c0392b;
 }
 
@@ -39,59 +38,40 @@ html, body {
 }
 
 .login-card {
-  width: 380px;
+  width: 360px;
   background: var(--w);
   border: 1px solid var(--b);
   border-radius: 12px;
   padding: 40px 36px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  text-align: center;
 }
 
-.login-brand { text-align: center; margin-bottom: 32px; }
+.login-brand { margin-bottom: 32px; }
 .login-brand-name { font-size: 28px; font-weight: 400; letter-spacing: 0.05em; }
 .login-brand-sub { font-size: 10px; color: var(--t3); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 4px; font-weight: 500; }
 
-.login-label { display: block; font-size: 11px; font-weight: 500; color: var(--t2); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
-
-.login-input {
+.google-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   width: 100%;
-  padding: 10px 12px;
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
-  border: 1px solid var(--b);
-  border-radius: 6px;
-  background: var(--off);
-  color: var(--t);
-  outline: none;
-  transition: border-color 0.15s;
-}
-.login-input:focus { border-color: var(--t3); }
-
-.login-btn {
-  width: 100%;
-  margin-top: 20px;
-  padding: 11px;
+  padding: 11px 16px;
   font-family: 'Inter', sans-serif;
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--w);
-  background: var(--t);
-  border: none;
+  color: var(--t);
+  background: var(--w);
+  border: 1px solid var(--b);
   border-radius: 6px;
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition: background 0.15s, border-color 0.15s;
 }
-.login-btn:hover { opacity: 0.85; }
-.login-btn:disabled { opacity: 0.4; cursor: default; }
+.google-btn:hover { background: var(--off); border-color: var(--t3); }
+.google-btn:disabled { opacity: 0.4; cursor: default; }
 
-.login-msg { margin-top: 16px; font-size: 12px; text-align: center; min-height: 18px; }
-.login-msg.success { color: var(--green); }
-.login-msg.error { color: var(--red); }
-
-.login-step { display: none; }
-.login-step.active { display: block; }
-
+.login-msg { margin-top: 16px; font-size: 12px; text-align: center; min-height: 18px; color: var(--red); }
 </style>
 </head>
 <body>
@@ -103,83 +83,45 @@ html, body {
       <div class="login-brand-sub">Research Portal</div>
     </div>
 
-    <!-- Step 1: Email -->
-    <div class="login-step active" id="step-email">
-      <label class="login-label" for="email-input">Email address</label>
-      <input class="login-input" id="email-input" type="email" placeholder="you@summit-mgmtx.com" autocomplete="email" autofocus>
-      <button class="login-btn" id="email-btn" onclick="handleSendCode()">Send sign-in link</button>
-      <div class="login-msg" id="email-msg"></div>
-    </div>
-
-    <!-- Step 2: Magic link sent -->
-    <div class="login-step" id="step-sent">
-      <div style="text-align:center; padding: 12px 0;">
-        <div style="font-size: 15px; font-weight: 500; margin-bottom: 8px;">Check your email</div>
-        <div style="font-size: 12px; color: var(--t2);">We sent a sign-in link to <strong id="sent-email"></strong>. Click it to log in.</div>
-      </div>
-      <button class="login-btn" style="background: transparent; color: var(--t2); border: 1px solid var(--b); margin-top: 20px;" onclick="showStep('step-email')">Use a different email</button>
-    </div>
-
+    <button class="google-btn" id="google-btn" onclick="handleGoogleSignIn()">
+      <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
+        <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
+        <path d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z" fill="#34A853"/>
+        <path d="M3.964 10.707A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.707V4.961H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.039l3.007-2.332z" fill="#FBBC05"/>
+        <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.961L3.964 6.293C4.672 4.166 6.656 3.58 9 3.58z" fill="#EA4335"/>
+      </svg>
+      Sign in with Google
+    </button>
+    <div class="login-msg" id="login-msg"></div>
   </div>
 </div>
 
 <script src="env.js"></script>
 <script type="module">
-import { initAuth, sendOtp } from './js/auth.js';
+import { initAuth, signInWithGoogle } from './js/auth.js';
 
-window.handleSendCode = handleSendCode;
-window.showStep = showStep;
-
-let _pendingEmail = null;
+window.handleGoogleSignIn = handleGoogleSignIn;
 
 async function boot() {
   const result = await initAuth();
   if (result.status === 'unauthorized') {
-    showMsg('email-msg', 'error', 'This account is not authorized.');
+    document.getElementById('login-msg').textContent = 'This account is not authorized.';
   }
 }
 
 boot();
 
-async function handleSendCode() {
-  const input = document.getElementById('email-input');
-  const btn = document.getElementById('email-btn');
-  const email = input.value.trim().toLowerCase();
-
-  if (!email || !email.includes('@')) {
-    showMsg('email-msg', 'error', 'Enter a valid email address.');
-    return;
-  }
-
+async function handleGoogleSignIn() {
+  const btn = document.getElementById('google-btn');
   btn.disabled = true;
-  btn.textContent = 'Sending...';
 
-  const { error } = await sendOtp(email);
+  const { error } = await signInWithGoogle();
 
   if (error) {
-    showMsg('email-msg', 'error', error.message);
+    document.getElementById('login-msg').textContent = error.message;
     btn.disabled = false;
-    btn.textContent = 'Send sign-in link';
-    return;
   }
-
-  _pendingEmail = email;
-  document.getElementById('sent-email').textContent = email;
-  showStep('step-sent');
 }
-
-function showStep(id) {
-  document.querySelectorAll('.login-step').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-}
-
-function showMsg(id, type, text) {
-  const el = document.getElementById(id);
-  el.className = 'login-msg ' + type;
-  el.textContent = text;
-}
-
-document.getElementById('email-input').addEventListener('keydown', e => { if (e.key === 'Enter') handleSendCode(); });
 </script>
 </body>
 </html>

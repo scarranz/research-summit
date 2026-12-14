@@ -1,49 +1,40 @@
-// Auth module — magic-link login, session management, role gates
+// Auth module — Google OAuth, session management, email allowlist
 import { supabase } from './supabase-client.js';
-import { fetchUserRole, backfillUserRole } from './api.js';
 
-// ─── Role config ───────────────────────────────────────────
-// Add team members here as roles. allowedPages controls sidebar visibility.
-// 'admin' has access to everything; other roles see only their pages.
+// ─── Authorized users ──────────────────────────────────────
 
-const ROLE_CONFIG = {
-  admin: { name: 'Admin', label: 'Admin', allowedPages: ['research', 'portfolio', 'market-analysis', 'team', 'tools', 'dcf-models', 'betas', 'derivatives'], defaultPage: 'research' },
-};
-
-let _currentRole = null;
+const ALLOWED_EMAILS = new Set([
+  'scarranza@summit-mgmtx.com',
+  'dalvarez@summit-mgmtx.com',
+  'dposternak@summit-mgmtx.com',
+  'pvalles@summit-mgmtx.com',
+  'salvarez@summit-mgmtx.com',
+]);
 
 // ─── Public API ────────────────────────────────────────────
 
 export function getCurrentUser() {
-  return _currentRole ? { ..._currentRole } : null;
+  return _currentUser ? { ..._currentUser } : null;
 }
 
-export function canAccess(page) {
-  return _currentRole?.allowedPages.includes(page) ?? false;
+export function canAccess() {
+  return _currentUser !== null;
 }
 
-// ─── OTP sign-in (email code) ──────────────────────────────
+let _currentUser = null;
 
-export async function sendOtp(email) {
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: {
-      shouldCreateUser: true,
-      emailRedirectTo: (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-        ? 'https://research-summit.netlify.app/login.html'
-        : window.location.origin + '/login.html',
-    },
+// ─── Google OAuth sign-in ──────────────────────────────────
+
+export async function signInWithGoogle() {
+  const redirectTo = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+    ? 'https://research-summit.netlify.app/login.html'
+    : window.location.origin + '/login.html';
+
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo },
   });
   return { error };
-}
-
-export async function verifyOtp(email, code) {
-  const { data, error } = await supabase.auth.verifyOtp({
-    email,
-    token: code,
-    type: 'email',
-  });
-  return { data, error };
 }
 
 // ─── Sign out ──────────────────────────────────────────────
@@ -65,35 +56,21 @@ export async function initAuth() {
     return { status: 'no-session' };
   }
 
-  // Fetch role via API layer
-  var roleResult = await fetchUserRole(session.user.id);
+  const email = session.user.email?.toLowerCase();
 
-  if (!roleResult.success) {
-    await backfillUserRole();
-    roleResult = await fetchUserRole(session.user.id);
-
-    if (!roleResult.success) {
-      await supabase.auth.signOut();
-      return { status: 'unauthorized' };
-    }
-  }
-
-  var roleRow = roleResult.data;
-
-  const config = ROLE_CONFIG[roleRow.role];
-  if (!config) {
+  if (!ALLOWED_EMAILS.has(email)) {
     await supabase.auth.signOut();
     return { status: 'unauthorized' };
   }
 
-  _currentRole = { ...config, role: roleRow.role, email: session.user.email };
+  _currentUser = { email, role: 'admin' };
 
   if (window.location.pathname.endsWith('/login.html')) {
     window.location.href = '/index.html';
     return { status: 'redirecting' };
   }
 
-  return { status: 'authenticated', user: _currentRole };
+  return { status: 'authenticated', user: _currentUser };
 }
 
 // Listen for auth state changes

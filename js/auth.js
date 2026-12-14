@@ -1,104 +1,51 @@
-// Auth module — magic-link login, session management, role gates
-import { supabase } from './supabase-client.js';
-import { fetchUserRole, backfillUserRole } from './api.js';
+// Auth module — email allowlist, no password
+const ALLOWED_EMAILS = new Set([
+  'scarranza@summit-mgmtx.com',
+  'dalvarez@summit-mgmtx.com',
+  'dposternak@summit-mgmtx.com',
+  'pvalles@summit-mgmtx.com',
+  'salvarez@summit-mgmtx.com',
+]);
 
-// ─── Role config ───────────────────────────────────────────
-// Add team members here as roles. allowedPages controls sidebar visibility.
-// 'admin' has access to everything; other roles see only their pages.
-
-const ROLE_CONFIG = {
-  admin: { name: 'Admin', label: 'Admin', allowedPages: ['research', 'portfolio', 'market-analysis', 'team', 'tools', 'dcf-models', 'betas', 'derivatives'], defaultPage: 'research' },
-};
-
-let _currentRole = null;
-
-// ─── Public API ────────────────────────────────────────────
+const STORAGE_KEY = 'rs_user';
 
 export function getCurrentUser() {
-  return _currentRole ? { ..._currentRole } : null;
+  const email = localStorage.getItem(STORAGE_KEY);
+  return email ? { email } : null;
 }
 
-export function canAccess(page) {
-  return _currentRole?.allowedPages.includes(page) ?? false;
+export function canAccess() {
+  return getCurrentUser() !== null;
 }
 
-// ─── OTP sign-in (email code) ──────────────────────────────
-
-export async function sendOtp(email) {
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: {
-      shouldCreateUser: true,
-      emailRedirectTo: (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-        ? 'https://research-summit.netlify.app/login.html'
-        : window.location.origin + '/login.html',
-    },
-  });
-  return { error };
+export function signIn(email) {
+  const normalized = email.trim().toLowerCase();
+  if (!ALLOWED_EMAILS.has(normalized)) {
+    return { error: 'This email is not authorized.' };
+  }
+  localStorage.setItem(STORAGE_KEY, normalized);
+  return { error: null };
 }
 
-export async function verifyOtp(email, code) {
-  const { data, error } = await supabase.auth.verifyOtp({
-    email,
-    token: code,
-    type: 'email',
-  });
-  return { data, error };
-}
-
-// ─── Sign out ──────────────────────────────────────────────
-
-export async function signOut() {
-  await supabase.auth.signOut();
+export function signOut() {
+  localStorage.removeItem(STORAGE_KEY);
   window.location.href = '/login.html';
 }
 
-// ─── Session bootstrap ─────────────────────────────────────
+export function initAuth() {
+  const user = getCurrentUser();
 
-export async function initAuth() {
-  const { data: { session } } = await supabase.auth.getSession();
-
-  if (!session) {
+  if (!user) {
     if (!window.location.pathname.endsWith('/login.html')) {
       window.location.href = '/login.html';
     }
     return { status: 'no-session' };
   }
 
-  // Fetch role via API layer
-  var roleResult = await fetchUserRole(session.user.id);
-
-  if (!roleResult.success) {
-    await backfillUserRole();
-    roleResult = await fetchUserRole(session.user.id);
-
-    if (!roleResult.success) {
-      await supabase.auth.signOut();
-      return { status: 'unauthorized' };
-    }
-  }
-
-  var roleRow = roleResult.data;
-
-  const config = ROLE_CONFIG[roleRow.role];
-  if (!config) {
-    await supabase.auth.signOut();
-    return { status: 'unauthorized' };
-  }
-
-  _currentRole = { ...config, role: roleRow.role, email: session.user.email };
-
   if (window.location.pathname.endsWith('/login.html')) {
     window.location.href = '/index.html';
     return { status: 'redirecting' };
   }
 
-  return { status: 'authenticated', user: _currentRole };
+  return { status: 'authenticated', user };
 }
-
-// Listen for auth state changes
-supabase.auth.onAuthStateChange((event) => {
-  if (event === 'SIGNED_OUT' && !window.location.pathname.endsWith('/login.html')) {
-    window.location.href = '/login.html';
-  }
-});

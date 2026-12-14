@@ -17,7 +17,6 @@
   --t: #1a1a18;
   --t2: #6b6860;
   --t3: #a8a49e;
-  --green: #2d6a4f;
   --red: #c0392b;
 }
 
@@ -39,7 +38,7 @@ html, body {
 }
 
 .login-card {
-  width: 380px;
+  width: 360px;
   background: var(--w);
   border: 1px solid var(--b);
   border-radius: 12px;
@@ -69,7 +68,7 @@ html, body {
 
 .login-btn {
   width: 100%;
-  margin-top: 20px;
+  margin-top: 16px;
   padding: 11px;
   font-family: 'Inter', sans-serif;
   font-size: 13px;
@@ -83,15 +82,8 @@ html, body {
   transition: opacity 0.15s;
 }
 .login-btn:hover { opacity: 0.85; }
-.login-btn:disabled { opacity: 0.4; cursor: default; }
 
-.login-msg { margin-top: 16px; font-size: 12px; text-align: center; min-height: 18px; }
-.login-msg.success { color: var(--green); }
-.login-msg.error { color: var(--red); }
-
-.login-step { display: none; }
-.login-step.active { display: block; }
-
+.login-msg { margin-top: 14px; font-size: 12px; text-align: center; min-height: 18px; color: var(--red); }
 </style>
 </head>
 <body>
@@ -103,83 +95,36 @@ html, body {
       <div class="login-brand-sub">Research Portal</div>
     </div>
 
-    <!-- Step 1: Email -->
-    <div class="login-step active" id="step-email">
-      <label class="login-label" for="email-input">Email address</label>
-      <input class="login-input" id="email-input" type="email" placeholder="you@summit-mgmtx.com" autocomplete="email" autofocus>
-      <button class="login-btn" id="email-btn" onclick="handleSendCode()">Send sign-in link</button>
-      <div class="login-msg" id="email-msg"></div>
-    </div>
-
-    <!-- Step 2: Magic link sent -->
-    <div class="login-step" id="step-sent">
-      <div style="text-align:center; padding: 12px 0;">
-        <div style="font-size: 15px; font-weight: 500; margin-bottom: 8px;">Check your email</div>
-        <div style="font-size: 12px; color: var(--t2);">We sent a sign-in link to <strong id="sent-email"></strong>. Click it to log in.</div>
-      </div>
-      <button class="login-btn" style="background: transparent; color: var(--t2); border: 1px solid var(--b); margin-top: 20px;" onclick="showStep('step-email')">Use a different email</button>
-    </div>
-
+    <label class="login-label" for="email-input">Email address</label>
+    <input class="login-input" id="email-input" type="email" placeholder="you@summit-mgmtx.com" autocomplete="email" autofocus>
+    <button class="login-btn" onclick="handleSignIn()">Enter</button>
+    <div class="login-msg" id="login-msg"></div>
   </div>
 </div>
 
-<script src="env.js"></script>
 <script type="module">
-import { initAuth, sendOtp } from './js/auth.js';
+import { initAuth, signIn } from './js/auth.js';
 
-window.handleSendCode = handleSendCode;
-window.showStep = showStep;
+window.handleSignIn = handleSignIn;
 
-let _pendingEmail = null;
-
-async function boot() {
-  const result = await initAuth();
-  if (result.status === 'unauthorized') {
-    showMsg('email-msg', 'error', 'This account is not authorized.');
-  }
+const result = initAuth();
+if (result.status === 'unauthorized') {
+  document.getElementById('login-msg').textContent = 'This email is not authorized.';
 }
 
-boot();
-
-async function handleSendCode() {
-  const input = document.getElementById('email-input');
-  const btn = document.getElementById('email-btn');
-  const email = input.value.trim().toLowerCase();
-
-  if (!email || !email.includes('@')) {
-    showMsg('email-msg', 'error', 'Enter a valid email address.');
-    return;
-  }
-
-  btn.disabled = true;
-  btn.textContent = 'Sending...';
-
-  const { error } = await sendOtp(email);
-
+function handleSignIn() {
+  const email = document.getElementById('email-input').value;
+  const { error } = signIn(email);
   if (error) {
-    showMsg('email-msg', 'error', error.message);
-    btn.disabled = false;
-    btn.textContent = 'Send sign-in link';
+    document.getElementById('login-msg').textContent = error;
     return;
   }
-
-  _pendingEmail = email;
-  document.getElementById('sent-email').textContent = email;
-  showStep('step-sent');
+  window.location.href = '/index.html';
 }
 
-function showStep(id) {
-  document.querySelectorAll('.login-step').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-}
-
-function showMsg(id, type, text) {
-  const el = document.getElementById(id);
-  el.className = 'login-msg ' + type;
-  el.textContent = text;
-}
-
-document.getElementById('email-input').addEventListener('keydown', e => { if (e.key === 'Enter') handleSendCode(); });
+document.getElementById('email-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleSignIn();
+});
 </script>
 </body>
 </html>

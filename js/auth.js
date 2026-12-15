@@ -11,7 +11,7 @@ const STORAGE_KEY = 'rs_user';
 
 export function getCurrentUser() {
   const email = localStorage.getItem(STORAGE_KEY);
-  return email ? { email } : null;
+  return email ? { email, role: 'admin', label: 'Admin', defaultPage: 'research' } : null;
 }
 
 export function canAccess() {
